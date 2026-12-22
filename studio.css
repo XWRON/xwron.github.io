@@ -86,9 +86,7 @@
 @media(max-width:360px){#case .tourline{padding-inline:8px}.tourline #choose{font-size:12px}.tourline #copy{font-size:11px}.editor .toggles button,.experiment .toggles button{font-size:13px;padding-inline:9px}}
 
 /* Featured work */
-#pauseHero{position:absolute;bottom:30px;right:var(--pad);color:#272739;background:#fffc;backdrop-filter:blur(14px);z-index:1}
-#pauseHero[hidden]{display:none}
-#pauseHero svg,#autoSlide svg{width:20px;height:20px;stroke-width:2.5}
+#autoSlide svg{width:20px;height:20px;stroke-width:2.5}
 .visuallyHidden{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 .reel{--edge:max(7vw,(100vw - 1200px)/2);margin-inline:calc(-1 * var(--pad))}
 #grid{position:relative;display:flex;flex-direction:row;align-items:stretch;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding-inline:var(--edge);gap:clamp(14px,1.8vw,32px);scroll-padding-inline:var(--edge)}
@@ -160,7 +158,6 @@
  #grid .card .art{height:225px}
  #grid .card .art.newArt{scale:.87}
  .reelbar .disc{width:39px;height:39px}
- #pauseHero{bottom:24px}
  #chapters button{min-height:44px}
  .tourline #chapters{gap:0}
  #chapters [aria-pressed=true]{box-shadow:inset 0 -3px var(--accent,var(--link))}
@@ -370,5 +367,4 @@
 }
 
 /* The tour is a full-screen reader. Keep the landing page out of paint while it is open. */
-html.reading > body > header,html.reading > body > main,html.reading > body > footer{display:none}
 #case .story{contain:layout style}

@@ -9,7 +9,7 @@
  const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
  const mix=(a,b,p)=>a+(b-a)*p
  let end=0,enabled=false,scheduled=0,lastTime=-1,amplitude=-1
- const controls=[home.querySelector('.intro'),home.querySelector('.down'),$('pauseHero')]
+ const controls=[home.querySelector('.intro'),home.querySelector('.down')]
  function hideControls(hidden){
    if(home.classList.contains('departed')===hidden)return
    home.classList.toggle('departed',hidden)
@@ -44,7 +44,9 @@
    p.append(image);cluster.append(p)
    return p
  })
+ cluster.setAttribute('aria-hidden','true')
  heroPrism.append(cluster)
+ installPreview(plates)
  function track(el,frames){
    const options=native?{timeline,rangeStart:'0px',rangeEnd:end+'px',fill:'both'}:{duration:1000,fill:'both'}
    const animation=el.animate(frames,options)
@@ -73,7 +75,7 @@
    for(const a of animations)a.cancel()
    animations.length=0;lastTime=-1
    const icons=[...shelf.querySelectorAll('.objIcon')]
-   enabled=!reduce.matches&&!motionStopped&&icons.length===6
+   enabled=!reduce.matches&&icons.length===6
    home.classList.toggle('unfold',enabled)
    shelf.classList.toggle('landing',enabled)
    if(!enabled){hideControls(false);return}
@@ -134,13 +136,12 @@
    })
    fade(home.querySelector('.intro'),.045,.29,false)
    fade(home.querySelector('.down'),0,.13,false)
-   fade(home.querySelector('#pauseHero'),.04,.21,false)
    fade($('projects').querySelector('.heading'),.81,.96,true)
    sync()
  }
  function schedule(){if(!scheduled)scheduled=requestAnimationFrame(layout)}
  window.syncUnfold=()=>{
-   if(enabled!==(!motionStopped&&!reduce.matches))schedule()
+   if(enabled!==(!reduce.matches))schedule()
    else sync()
  }
  new ResizeObserver(schedule).observe(shelf)

@@ -187,6 +187,8 @@ $('body').addEventListener('click',e=>{
  if('flow'in d)flow(i,Number(d.flow))
  if('forward'in d)flow(i,(Number($('path'+i).dataset.n)+1)%4)
  if('snippet'in d){viewCode(i,Number(d.snippet));syncTour()}
+ if('flow'in d||'forward'in d)softReveal($('path'+i))
+ if('snippet'in d)softReveal($('code'+i))
  if('trial'in d)calculate(i,Number(d.trial))
  if('reset'in d)resetLab(i)
 })
@@ -197,17 +199,6 @@ $('body').addEventListener('input',e=>{
 let pendingSlide=null,slide=0,autoTimer=0,reelFrame=0,proofIndex=0,screenMode=false
 const playIcon=()=>svg('M7 4L20 12L7 20Z')
 const pauseIcon=()=>svg('M8 5V19M16 5V19')
-function motionLabel(){
- const b=$('pauseHero')
- b.hidden=reduce.matches
- b.ariaLabel=motionStopped?T('播放首页动画','Play animation'):T('暂停首页动画','Pause animation')
- b.innerHTML=motionStopped?playIcon():pauseIcon()
-}
-$('pauseHero').onclick=()=>{
- motionStopped=!motionStopped
- motionLabel()
- wake()
-}
 function autoLabel(){
  const b=$('autoSlide')
  b.ariaLabel=autoTimer?T('暂停作品动画','Pause showcase reel'):T('播放作品动画','Play showcase reel')
@@ -298,7 +289,7 @@ $('pages').onclick=e=>{
 }
 $('autoSlide').onclick=()=>{
  if(autoTimer){stopReel();return}
- autoTimer=setInterval(()=>{const next=(slide+1)%$('grid').children.length;goToSlide(next,next!==0)},5500)
+ autoTimer=setInterval(()=>{const next=(slide+1)%$('grid').children.length;goToSlide(next,next!==0);if(!next)softReveal($('grid'))},5500)
  $('reel').classList.add('playing');autoLabel();playScene()
 }
 for(const ev of ['pointerdown','wheel','focusin'])$('grid').addEventListener(ev,()=>{pendingSlide=null;if(autoTimer)stopReel()},{passive:true})
@@ -314,7 +305,8 @@ function openProof(screen,n){
  $('doc').src=screen?['home.png','manual-web.png','summary.png'][k]:docs[k][0]+'.webp'
  $('scan').classList.remove('zoom');$('zoom').textContent='＋'
  viewer.setAttribute('aria-labelledby','proofTitle')
- if(!viewer.open)viewer.showModal()
+ cancelDismiss(viewer)
+ if(!viewer.open){viewer.showModal();softReveal(viewer)}
  $('scan').scrollTo(0,0);root.classList.add('pageclip')
  if(!reduce.matches)$('doc').animate([{opacity:.3,scale:'.985'},{opacity:1,scale:1}],{duration:300})
 }

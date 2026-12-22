@@ -265,21 +265,19 @@ function jtLand(i,step,instant){
   syncTour();
 }
 
-function jtWarp(i,step){
+function jtWarp(i,step,entry=false){
   const w=J.warp;
   if(!w||reduce.matches){jtLand(i,step,true);return}
   if(!J.worlds.length||tourLocale!==lang)prepareTour(i);
-  const c=jtCopy(),t=projects[i];
   w.style.setProperty('--warp-next',brandColors[i]);
   w.style.setProperty('--warp-tone',brandColors[activeIndex]);
-  w.querySelector('small').textContent=c.arriving(jtPad(+t.num));
+  w.querySelector('small').textContent='XWRON　 /　 '+jtPad(i+1)+'　—　06';
   w.querySelector('.jWarpIcon').innerHTML=svg(iconPaths[i]);
   w.querySelector('strong').textContent=productName(i);
-  w.querySelector('.jWarpCore>span').textContent=c.taglines[i]||'';
+  w.querySelector('.jWarpCore>span').textContent=window.projectSummaries[i];
   clearTimeout(J.warpTimer);clearTimeout(J.warpOutTimer);cancelAnimationFrame(J.warpRaf);
-  w.classList.remove('isOn','isOut');void w.offsetWidth;w.classList.add('isOn');
+  w.classList.remove('isOn','isOut');w.classList.toggle('entry',entry);void w.offsetWidth;w.classList.add('isOn');
   const token=++J.warpToken;
-  const wasMounted=J.mounted.has(i);
   J.warping=true;
   J.warpStart=performance.now();
   let frames=0;
@@ -289,10 +287,10 @@ function jtWarp(i,step){
   function curtain(){
     if(token!==J.warpToken)return;
     frames++;
-    if(frames<3||performance.now()-J.warpStart<(wasMounted?130:220)){
+    if(frames<3||performance.now()-J.warpStart<(entry?180:240)){
       J.warpRaf=requestAnimationFrame(curtain);return;
     }
-    jtLand(i,step,true);
+    if(!entry)jtLand(i,step,true);
     // Do not lift the curtain until the new world has been painted and frame
     // cadence has settled. Only the target is built here: pre-building two
     // neighbours under the veil doubled the amount of paint work.
@@ -302,7 +300,7 @@ function jtWarp(i,step){
       if(token!==J.warpToken)return;
       const gap=last?now-last:0;last=now;
       if(gap>0&&gap<48)quiet++;else if(gap>0)quiet=0;
-      if(now-landed<180||(quiet<3&&now-landed<350)){
+      if(now-landed<310||(quiet<3&&now-landed<350)){
         J.warpRaf=requestAnimationFrame(reveal);return;
       }
       w.classList.add('isOut');
@@ -321,6 +319,7 @@ function jump(i,j=0,instant=false){
   if(!projects[i])return;
   j=Math.max(0,Math.min(5,Number(j)||0));
   if(!J.worlds.length||tourLocale!==lang)prepareTour(i);
+  if(J.warping&&(instant||reduce.matches||i===activeIndex))cancelWarp();
   if(instant||reduce.matches||i===activeIndex)return jtLand(i,j,instant||reduce.matches);
 
   // Picker jumps read as a transition, not as a 16,000px flight through
@@ -329,6 +328,11 @@ function jump(i,j=0,instant=false){
   return jtWarp(i,j);
 }
 
+function cancelWarp(){
+  cancelAnimationFrame(J.warpRaf);clearTimeout(J.warpOutTimer);
+  J.warpToken++;J.warping=false;
+  J.warp?.classList.remove('isOn','isOut','entry');
+}
 function leaveTour(){
   menuState(false);
   sizeWatch.disconnect();
@@ -361,8 +365,8 @@ function jtAheadIdle(){
 
 function openCase(p,play){
   stopReel();
-  const index=projects.indexOf(p);
-  if(!caseBox.open){
+  const index=projects.indexOf(p),entering=!caseBox.open;
+  if(entering){
     prepareTour(index);
     root.classList.add('pageclip');
     root.classList.add('reading');
@@ -375,7 +379,13 @@ function openCase(p,play){
   jtMount(index);
   const part=location.hash.split('/'),codeIndex=Number(part[2]||1)-1;
   if(part[1]==='build'&&Number.isInteger(codeIndex)&&codeIndex>=0&&codeIndex<3)viewCode(index,codeIndex);
-  jump(index,Math.max(0,routes.indexOf(part[1])),true);
+  const step=Math.max(0,routes.indexOf(part[1]));
+  jump(index,step,true);
+  if(!reduce.matches){
+    if(entering)caseBox.animate([{opacity:0},{opacity:1}],{duration:245,easing:'ease-out'});
+    if(!play)jtWarp(index,step,true);
+    else softReveal($('demo'));
+  }
   if(play){$('demo').scrollIntoView({block:'center',behavior:'instant'});$('demo').play().catch(()=>{})}
 }
 
@@ -442,7 +452,7 @@ function warmUp(){
     if(tourLocale!==lang||!J.worlds.length)prepareTour(activeIndex);
   };
   function onIntent(e){
-    if(done||queued||!e.target.closest?.('a[href^="#project-"],#grid'))return;
+    if(done||queued||e.target.closest?.('.xPick')||!e.target.closest?.('a[href^="#project-"],#grid'))return;
     queued=true;cleanup();
     if('requestIdleCallback'in window)requestIdleCallback(run,{timeout:1600});
     else setTimeout(run,60);

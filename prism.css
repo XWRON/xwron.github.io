@@ -93,7 +93,7 @@ body:has(#head.scrolled) .unfold .object:before{opacity:0}
 #home h1{color:var(--ink);background:linear-gradient(109deg,#fff 6%,#d7dce4 39%,#acb9c0 53%,#dddae6 80%);background-clip:text;-webkit-text-fill-color:transparent}
 #home .object:before{background:radial-gradient(ellipse closest-side,#020205ee,transparent);filter:none}
 #home .object img{filter:none}
-#home .down,#home #pauseHero{background:#ffffff0c;border:1px solid #ffffff1f;color:#dee0e8}
+#home .down{background:#ffffff0c;border:1px solid #ffffff1f;color:#dee0e8}
 #head,#home .down,#home .disc{-webkit-backdrop-filter:none;backdrop-filter:none}
 #head{transition:none}
 #head.scrolled,#head.open{background:#0b0c10f7}
@@ -118,3 +118,39 @@ body:has(#head.scrolled) .unfold .object:before{opacity:0}
 #proofs .award,#proofs .award:nth-child(2){--glow:#596679}
 @media(max-width:800px),(max-aspect-ratio:10/11){.dark #home{background:radial-gradient(ellipse 63% 30% at 50% 64%,#232b33,#14161e 62%,transparent),var(--bg)}}
 @media(forced-colors:active){#home h1,#case .storyLead h2,#case .figure{-webkit-text-fill-color:CanvasText;color:CanvasText}}
+
+/* Stable hit areas stay put while the glass moves. */
+.xPick{position:absolute;inset:9% 8% 8%;display:grid;grid-template-columns:repeat(6,1fr);pointer-events:auto;z-index:12;touch-action:pan-y pinch-zoom}
+.xPick[inert]{pointer-events:none}
+.xPick a{display:block;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.xPick a:focus-visible{background:linear-gradient(transparent 92%,#e0eaff14 98%,#e0eaff99 99%,transparent)}
+.xCaption{position:absolute;z-index:13;top:90%;left:50%;translate:-50% 0;width:max-content;max-width:97%;padding:10px 0;display:grid;gap:3px;text-align:center;pointer-events:none;visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .24s,transform .35s var(--ease),visibility 0s .26s}
+.xCaption strong{font-size:clamp(15px,1.3vw,20px);letter-spacing:-.02em;color:var(--ink)}
+.xCaption span{font-size:clamp(12px,1vw,15px);color:#b0b5bf;text-wrap:balance}
+.inspecting .xCaption{pointer-events:auto;visibility:visible;opacity:1;transform:none;transition-delay:0s}
+.unfold .plate{translate:calc(-50% + var(--dx,0%)) calc(-50% + var(--dy,0%));scale:var(--zoom,1);transition:translate .46s cubic-bezier(.17,.78,.2,1),scale .5s var(--ease)}
+.inspecting .plate:not(.raised) img{filter:brightness(.74)!important}
+.inspecting .plate.raised img{filter:brightness(1.65)!important}
+.inspecting .plate img{transition:filter .3s}
+.inspecting .plates{animation-play-state:paused}
+#home:has(.inspecting) .down{opacity:0!important;pointer-events:none}
+main section[tabindex="-1"]:focus{outline:none}
+#case .jWarp{background:radial-gradient(ellipse 54% 82% at 50% 46%,#1d202a,#0b0c11 65%,#090a0d)}
+#case .jWarp.isOn:not(.isOut){pointer-events:auto}
+#case .jWarp.entry.isOn:not(.isOut){transition:none}
+#case .jWarp.isOn.isOut{transition:opacity .25s var(--ease) .15s,visibility 0s linear .4s}
+#case .jWarp.isOut .jWarpCore{animation-duration:.16s}
+#case .jWarpCore{padding:0 22px}
+#case .jWarpIcon{background:linear-gradient(145deg,#364351,#101219 51%,#282739);box-shadow:inset 0 1px 1px #a5b5c488,0 18px 45px #0006}
+#case .jWarpCore>span{font-size:clamp(14px,1.3vw,18px);color:#b8bac4;text-wrap:balance}
+#case .jWarp:before{background:conic-gradient(from 18deg,transparent,#506674 17%,transparent 35%,#514f6b 51%,transparent 67%,#40545d 82%,transparent)}
+#case .jWarp:not(.isOn):before,#case .jWarp:not(.isOn) .jWarpCore{animation:none}
+#case .jWarpCore small{margin-bottom:12px}
+#case .jWarpIcon{margin-bottom:11px}
+#viewer[open]{animation:none}
+@media(max-width:800px),(max-aspect-ratio:10/11){
+ .xCaption{top:88%;width:96%;padding:7px 0}
+ .xCaption strong{font-size:15px}
+ .xCaption span{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.xCaption,.plate,.plate img{transition:none!important}}
