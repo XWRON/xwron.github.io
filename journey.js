@@ -1,0 +1,459 @@
+/* XWRON — one continuous journey through six projects.
+   The original chapter renderer is reused; worlds are mounted only when their
+   neighbourhood comes into view, then kept for the rest of the visit. */
+const J={
+  worlds:[], mounted:new Set(), observer:null, trail:null, dots:[], count:null,
+  warp:null, warpTimer:0, warpOutTimer:0, warpRaf:0, warpStart:0, warping:false, pickTimer:0,
+  warpToken:0, seen:new Set(), aheadTimer:0, lastScrollAt:-1e9,
+  passage:-1, wasPassage:false, trailAt:-1, p:[0,0,0,0,0]
+};
+
+const jtT={
+  zh:{
+    journey:'旅程', progress:'项目进度', arriving:n=>'正在抵达 · 第 '+n+' 站', opening:'下一站，正在展开',
+    oldEnd:'把一件事，做深。', nextStart:'下一站',
+    ends:[['同一个问题，不同的判断。','圆桌让分歧变得可见，也让决定更有依据。'],['镜子里，先看见未来的自己。','实时试衣，让选择发生在购买之前。'],['把注意力，还给真正需要的人。','从走访记录，到一份可核查的反馈。'],['让表达，抵达更多地方。','七种语气，一条不偏离事实的主线。'],['把不确定，变成看得懂的准备。','从天气变化，到一份住户用得上的清单。'],['把秩序，还给你的数字生活。','先确认，再移动；每一份归档都有回执。']],
+    leads:['戴上 Quest 3，在自己的房间里试衣。','把走访记录整理成可核查的公益反馈。','把一句话，带到每个平台。','让复杂的准备，变成一张安心的清单。','让每一份文件，都知道自己该去哪。','新的故事，正在发生。'],
+    taglines:['多个模型同桌讨论，下一步由你决定。','把试衣间，搬进现实。','让反馈，回到具体的人。','把一句话，带到每一个平台。','把复杂的准备，变成一张安心的清单。','给数字生活，重新找回秩序。'],
+    scrollHint:'继续滚动，走进下一段设计'
+  },
+  en:{
+    journey:'Journey', progress:'Project progress', arriving:n=>'NOW ARRIVING · STOP '+n, opening:'Opening the next stop',
+    oldEnd:'Go deep on the thing that matters.', nextStart:'Next stop',
+    ends:[['One idea, many perspectives.','Roundtable makes disagreement visible — and decisions better grounded.'],['First, see your future self in the mirror.','Live try-on lets the choice happen before the purchase.'],['Give attention back to the people who need it.','From field notes to feedback you can verify.'],['Carry one sentence to more places.','Seven voices, one line that never drifts from the facts.'],['Turn uncertainty into preparation you understand.','From changing weather to a checklist a resident can use.'],['Give your digital life its order back.','Confirm first, move second — every archive leaves a receipt.']],
+    leads:['Try on clothes in your room with Quest 3.','Put technology in service of real people.','Carry one sentence to every platform.','Turn complex preparation into calm clarity.','Give every file a place it belongs.','A new story is taking shape.'],
+    taglines:['Multiple models. One table. You decide what happens next.','Bring the fitting room into the real world.','Put feedback back in service of real people.','Carry one sentence to every platform.','Turn complex preparation into calm clarity.','Give your digital life its order back.'],
+    scrollHint:'Keep scrolling into the next design'
+  }
+};
+const jtCopy=()=>jtT[lang]||jtT.zh;
+const jtPad=n=>String(n).padStart(2,'0');
+
+function jtPassageHTML(i){
+  const c=jtCopy(), a=projects[i], b=projects[i+1];
+  return `<section class="passage" data-from="${i}" data-to="${i+1}" style="--next:${brandColors[i+1]}" aria-hidden="true">
+    <div class="passageSticky">
+      <div class="pScene"><i class="pAura pAuraA"></i><i class="pAura pAuraB"></i><span class="pBigNum">${jtPad(i+2)}</span><i class="pHalo"></i><i class="pLens"></i>
+        <div class="pIcons"><span class="pIconOld">${svg(iconPaths[i])}</span><span class="pIconNew">${svg(iconPaths[i+1])}</span></div>
+      </div>
+      <div class="pWords">
+        <div class="pWord pWordOld"><small>${a.num} · ${T('这一段，先走到这里','END OF THIS STOP')}</small><strong>${c.ends[i][0]}</strong><span>${c.ends[i][1]}</span></div>
+        <div class="pWord pWordNew"><small>${c.nextStart} · ${b.num} / 06</small><strong><em></em>${productName(i+1)}</strong><span>${c.leads[i]}</span></div>
+      </div>
+      <div class="pCue"><i></i>${c.scrollHint}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m0 0-6-6m6 6 6-6"/></svg></div>
+    </div>
+  </section>`;
+}
+
+function jtWorldHTML(i){
+  return chapter(projects[i],i)+(i<projects.length-1?jtPassageHTML(i):'');
+}
+
+function jtBuild(){
+  sizeWatch.disconnect();
+  if(focusObserver){focusObserver.disconnect();focusObserver=null}
+  clearTimeout(J.warpTimer);
+  clearTimeout(J.aheadTimer);
+  $('body').innerHTML=projects.map((p,i)=>`<div class="jWorld" data-j="${i}" style="--tone:${brandColors[i]}"><div class="jSkeleton" role="status"><span>${jtPad(i+1)} · ${productName(i)}</span></div></div>`).join('');
+  J.worlds=Array.from($('body').children);
+  if(J.observer){J.observer.disconnect();J.observer=null}
+  J.mounted.clear();
+  J.seen.clear();
+  J.passage=-1;
+  J.wasPassage=false;
+  J.trailAt=-1;
+  J.trail?.setAttribute('aria-label',jtCopy().progress);
+  J.dots?.forEach((b,i)=>{
+    b.title=productName(i);
+    b.setAttribute('aria-label',jtPad(i+1)+' · '+b.title);
+  });
+  tourLocale=lang;
+  renderedProject=-1;
+  visibleProject=visibleStep=-1;
+  geometryDirty=true;
+  caseBox.classList.add('prepared');
+}
+
+function jtMeasure(i){
+  const world=J.worlds[i],story=world?.querySelector('.story');
+  if(!story)return null;
+  const scroll=caseBox.scrollTop,inset=bar.offsetHeight+(getComputedStyle(rail).position==='sticky'?rail.offsetHeight:0);
+  const wr=world.getBoundingClientRect(),sr=story.getBoundingClientRect(),p=world.querySelector('.passage');
+  return {
+    top:wr.top+scroll, storyTop:sr.top+scroll, storyBottom:sr.bottom+scroll, bottom:wr.bottom+scroll,
+    stages:Array.from(story.children,sec=>sec.getBoundingClientRect().top+scroll-inset),
+    passage:p?p.getBoundingClientRect().top+scroll:null, passageHeight:p?p.offsetHeight:0, inset
+  };
+}
+function measureTour(){for(let i=0;i<J.worlds.length;i++)if(J.mounted.has(i))jtMeasure(i);geometryDirty=false}
+
+function jtObserveWorld(i){
+  const world=J.worlds[i];if(!world||!J.mounted.has(i))return;
+  if(!caseBox.open)return;
+  sizeWatch.observe(world);
+  for(const el of world.querySelectorAll('.stage'))sizeWatch.observe(el);
+  if(focusObserver)for(const el of world.querySelectorAll('.editor .codepane'))focusObserver.observe(el);
+}
+
+function jtMount(i){
+  const world=J.worlds[i];if(!world||J.mounted.has(i))return;
+  const scroll=caseBox.scrollTop;
+  // Remember what the reader is looking at. Mounting a neighbour above it can
+  // make that neighbour taller and push the current world down. Re-anchor the
+  // scroll position so on-demand rendering never moves the page under the eye.
+  let anchor=null,anchorTop=0;
+  if(caseBox.open){
+    const middle=scroll+caseBox.clientHeight*.5;
+    for(const w of J.worlds){
+      const r=w.getBoundingClientRect();
+      if(r.top+scroll<=middle&&r.bottom+scroll>=middle){anchor=w;anchorTop=r.top;break}
+    }
+  }
+  world.innerHTML=jtWorldHTML(i);
+  world.dataset.mounted='true';
+  J.mounted.add(i);
+  setupTour(i);
+  if(anchor&&anchor!==world){
+    const shift=anchor.getBoundingClientRect().top-anchorTop;
+    if(Math.abs(shift)>.5)caseBox.scrollTop=Math.max(0,scroll+shift);
+  }
+  jtObserveWorld(i);
+  geometryDirty=true;
+  if(caseBox.open)jtQueue();
+}
+
+// Mount worlds a little before they arrive. Keep what was mounted: the
+// journey should feel continuous when the visitor turns around mid-scroll.
+function jtObserveMounted(){
+  if(!('IntersectionObserver'in window)){for(let i=0;i<J.worlds.length;i++)jtMount(i);return}
+  if(J.observer)J.observer.disconnect();
+  J.observer=new IntersectionObserver(entries=>{
+    for(const e of entries){
+      if(!e.isIntersecting)continue;
+      if(!caseBox.open)continue;
+      jtMount(Number(e.target.dataset.j||0));
+    }
+  },{root:caseBox,rootMargin:'1000px 0px 2100px 0px'});
+  for(const w of J.worlds)J.observer.observe(w);
+}
+
+function prepareTour(i=activeIndex){
+  if(tourLocale===lang&&J.worlds.length){jtMount(i);jtObserveMounted();return}
+  const wasOpen=caseBox.open,keepChapter=chapterIndex;
+  jtBuild();
+  jtMount(i);
+  jtObserveMounted();
+  if(wasOpen){
+    watchTour();
+    const m=jtMeasure(i);
+    if(m)caseBox.scrollTop=Math.max(0,m.stages[keepChapter]??m.stages[0]??0);
+    syncTour();
+  }
+}
+
+function watchTour(){
+  sizeWatch.disconnect();
+  if(focusObserver){focusObserver.disconnect();focusObserver=null}
+  sizeWatch.observe(bar);
+  if('IntersectionObserver'in window){
+    focusObserver=new IntersectionObserver(entries=>{
+      for(const e of entries)if(e.isIntersecting){focusLine(e.target);focusObserver.unobserve(e.target)}
+    },{root:caseBox,rootMargin:'240px 0px'});
+  }
+  for(let i=0;i<J.worlds.length;i++)jtObserveWorld(i);
+  // Always observe the lanes themselves too: a neighbouring world can become
+  // visible before its ResizeObserver entry has been registered.
+  if(J.observer)for(const w of J.worlds)J.observer.observe(w);
+}
+
+function jtTrail(){
+  if(!J.count||J.trailAt===activeIndex)return;J.trailAt=activeIndex;
+  J.dots.forEach((b,k)=>{
+    b.classList.toggle('isActive',k===activeIndex);
+    b.classList.toggle('isDone',k<activeIndex);
+    if(k===activeIndex)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+  });
+  J.count.textContent=jtPad(activeIndex+1)+' / '+jtPad(projects.length);
+}
+
+function syncTour(){
+  queued=false;
+  if(!caseBox.open||!J.worlds.length)return;
+  const scroll=caseBox.scrollTop,view=caseBox.clientHeight;
+  if(geometryDirty||!J.frames){
+    J.measurements=[];
+    J.inset=bar.offsetHeight+(getComputedStyle(rail).position==='sticky'?rail.offsetHeight:0);
+    J.frames=J.worlds.map(w=>{
+      const r=w.getBoundingClientRect();
+      return {top:r.top+scroll,bottom:r.bottom+scroll};
+    });
+    J.height=caseBox.scrollHeight;
+    geometryDirty=false;
+  }
+  const frames=J.frames,inset=J.inset;
+  let wi=0;
+  // Chapters align just below the sticky toolbar. A world is therefore in
+  // charge once its top crosses that reading line, not only the viewport top.
+  for(let i=1;i<frames.length;i++)if(frames[i].top<=scroll+inset+1.25)wi=i;
+  let active=wi,step=0,inPassage=false;
+  if(J.mounted.has(wi)){
+    const metrics=J.measurements[wi]??=jtMeasure(wi);
+    const p=J.worlds[wi].querySelector('.passage');
+    if(J.currentScene!==p){
+      J.currentScene?.classList.remove('near');
+      p?.classList.add('near');
+      J.currentScene=p;
+    }
+    if(p){
+      const top=metrics.passage-scroll,denom=Math.max(1,metrics.passageHeight-view);
+      const v=Math.min(1,Math.max(0,-top/denom));
+      const value=v.toFixed(4);if(p.style.getPropertyValue('--p')!==value)p.style.setProperty('--p',value);
+      inPassage=top<=.75&&top+metrics.passageHeight>=view-.75;
+      if(v>=.5&&wi<projects.length-1){active=wi+1;step=0}
+    }
+    // Past the halfway mark the next project owns the experience, even while
+    // its opening still sits below the visual top edge. Don't fall back to the
+    // outgoing project's final chapter during that handoff gap.
+    if(active===wi){
+      const m=metrics;
+      if(m){
+        const cut=scroll+Math.min(136,view*.15);
+        for(let j=1;j<m.stages.length;j++)if(m.stages[j]<=cut)step=j;
+        // The final stage can be shorter than the space reserved below it;
+        // reaching the end of the scroller still means the outcome is in view.
+        if(m.stages.length===6&&scroll+view>=frames[wi].bottom-2)step=5;
+      }
+    }
+  }
+  activeIndex=Math.max(0,Math.min(projects.length-1,active));
+  chapterIndex=Math.max(0,Math.min(5,step));
+  renderedProject=activeIndex;
+  if(J.wasPassage!==inPassage){caseBox.classList.toggle('isPassage',inPassage);J.wasPassage=inPassage}
+  if(visibleProject!==activeIndex){
+    setPicker(activeIndex);
+    caseBox.style.setProperty('--tone',brandColors[activeIndex]);
+    visibleProject=activeIndex;
+    J.trailAt=-1;
+    jtAhead();
+  }
+  if(visibleStep!==chapterIndex){
+    for(const b of rail.children){
+      const selected=+b.dataset.ch===chapterIndex;
+      b.setAttribute('aria-pressed',String(selected));
+      if(selected)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+    }
+    visibleStep=chapterIndex;
+  }
+  const hash='#project-'+projects[activeIndex].id+tourSuffix(activeIndex,chapterIndex);
+  if(location.hash!==hash&&location.hash.startsWith('#project-'))history.replaceState(history.state,'',hash);
+  bar.querySelector('.meter').style.transform='scaleX('+Math.min(1,Math.max(0,scroll/Math.max(1,J.height-view)))+')';
+  const v=$('demo');
+  if(v&&!v.paused&&(activeIndex!==1||chapterIndex!==0||inPassage))v.pause();
+  jtTrail();
+}
+function queueSync(){if(!queued){queued=true;requestAnimationFrame(syncTour)}}
+const jtQueue=queueSync;
+
+function jtLand(i,step,instant){
+  animation?.cancel();animation=null;
+  jtMount(i);
+  geometryDirty=true;
+  const m=jtMeasure(i);
+  if(!m)return;
+  const y=Math.max(0,m.stages[step]??m.stages[0]??0);
+  caseBox.scrollTo({top:y,behavior:instant?'instant':'smooth'});
+  syncTour();
+}
+
+function jtWarp(i,step){
+  const w=J.warp;
+  if(!w||reduce.matches){jtLand(i,step,true);return}
+  if(!J.worlds.length||tourLocale!==lang)prepareTour(i);
+  const c=jtCopy(),t=projects[i];
+  w.style.setProperty('--warp-next',brandColors[i]);
+  w.style.setProperty('--warp-tone',brandColors[activeIndex]);
+  w.querySelector('small').textContent=c.arriving(jtPad(+t.num));
+  w.querySelector('.jWarpIcon').innerHTML=svg(iconPaths[i]);
+  w.querySelector('strong').textContent=productName(i);
+  w.querySelector('.jWarpCore>span').textContent=c.taglines[i]||'';
+  clearTimeout(J.warpTimer);clearTimeout(J.warpOutTimer);cancelAnimationFrame(J.warpRaf);
+  w.classList.remove('isOn','isOut');void w.offsetWidth;w.classList.add('isOn');
+  const token=++J.warpToken;
+  const wasMounted=J.mounted.has(i);
+  J.warping=true;
+  J.warpStart=performance.now();
+  let frames=0;
+  // The curtain is given time to become opaque before any heavy DOM work
+  // starts. The click handler only paints the compact, branded cover; the
+  // destination is assembled while it covers the screen.
+  function curtain(){
+    if(token!==J.warpToken)return;
+    frames++;
+    if(frames<3||performance.now()-J.warpStart<(wasMounted?130:220)){
+      J.warpRaf=requestAnimationFrame(curtain);return;
+    }
+    jtLand(i,step,true);
+    // Do not lift the curtain until the new world has been painted and frame
+    // cadence has settled. Only the target is built here: pre-building two
+    // neighbours under the veil doubled the amount of paint work.
+    let last=0,quiet=0;
+    const landed=performance.now();
+    (function reveal(now){
+      if(token!==J.warpToken)return;
+      const gap=last?now-last:0;last=now;
+      if(gap>0&&gap<48)quiet++;else if(gap>0)quiet=0;
+      if(now-landed<180||(quiet<3&&now-landed<350)){
+        J.warpRaf=requestAnimationFrame(reveal);return;
+      }
+      w.classList.add('isOut');
+      J.warpOutTimer=setTimeout(()=>{
+        if(token!==J.warpToken)return;
+        w.classList.remove('isOn','isOut');
+        J.warping=false;
+        jtAhead();
+      },420);
+    })(performance.now());
+  }
+  J.warpRaf=requestAnimationFrame(curtain);
+}
+
+function jump(i,j=0,instant=false){
+  if(!projects[i])return;
+  j=Math.max(0,Math.min(5,Number(j)||0));
+  if(!J.worlds.length||tourLocale!==lang)prepareTour(i);
+  if(instant||reduce.matches||i===activeIndex)return jtLand(i,j,instant||reduce.matches);
+
+  // Picker jumps read as a transition, not as a 16,000px flight through
+  // someone else's chapter. Their first render happens under the veil, never
+  // inside the click. The local-scroll path above stays untouched.
+  return jtWarp(i,j);
+}
+
+function leaveTour(){
+  menuState(false);
+  sizeWatch.disconnect();
+  if(focusObserver){focusObserver.disconnect();focusObserver=null}
+  $('demo')?.pause();
+  visibleProject=visibleStep=-1;
+  clearTimeout(J.warpTimer);clearTimeout(J.warpOutTimer);cancelAnimationFrame(J.warpRaf);clearTimeout(J.pickTimer);
+  J.warpToken++;J.warping=false;
+  clearTimeout(J.aheadTimer);
+  J.warp?.classList.remove('isOn','isOut');
+  caseBox.classList.remove('isPassage');
+  J.wasPassage=false;
+  restoreTour();
+}
+
+// Prepare the next stop after the reader has settled. Large chapters are built
+// only while the page is idle, so the frame that carries the visitor through a
+// passage never has to construct its destination.
+function jtAhead(){
+  clearTimeout(J.aheadTimer);
+  J.aheadTimer=setTimeout(jtAheadIdle,450);
+}
+function jtAheadIdle(){
+  if(!caseBox.open)return;
+  if(J.wasPassage||J.warping||performance.now()-J.lastScrollAt<650){J.aheadTimer=setTimeout(jtAheadIdle,220);return}
+  const from=activeIndex,next=from+1;
+  if(next>=projects.length||J.mounted.has(next)||!J.worlds.length)return;
+  jtMount(next);
+}
+
+function openCase(p,play){
+  stopReel();
+  const index=projects.indexOf(p);
+  if(!caseBox.open){
+    prepareTour(index);
+    root.classList.add('pageclip');
+    root.classList.add('reading');
+    caseBox.showModal();
+    bar.focus({preventScroll:true});
+    geometryDirty=true;
+    watchTour();
+    jtObserveMounted();
+  }
+  jtMount(index);
+  const part=location.hash.split('/'),codeIndex=Number(part[2]||1)-1;
+  if(part[1]==='build'&&Number.isInteger(codeIndex)&&codeIndex>=0&&codeIndex<3)viewCode(index,codeIndex);
+  jump(index,Math.max(0,routes.indexOf(part[1])),true);
+  if(play){$('demo').scrollIntoView({block:'center',behavior:'instant'});$('demo').play().catch(()=>{})}
+}
+
+function initJourney(){
+  caseBox.classList.add('journey');
+  const line=bar.querySelector('.tourline');
+  if(line&&!line.querySelector('.jTrail')){
+    const t=document.createElement('div');t.className='jTrail';t.setAttribute('role','group');t.setAttribute('aria-label',jtCopy().progress);
+    t.innerHTML=`<span class="jTrailLabel" data-en="Journey">${jtCopy().journey}</span><div class="jTrailDots">${projects.map((p,i)=>`<button type="button" class="jTrailDot" data-jump="${i}" ${tone(i)} aria-label="${jtPad(i+1)} · ${productName(i)}" title="${productName(i)}"><span class="visuallyHidden"></span></button>`).join('')}</div><span class="jTrailCount" aria-hidden="true">01 / 06</span>`;
+    line.insertBefore(t,line.querySelector('.projectSwitch'));
+    J.trail=t;J.dots=Array.from(t.querySelectorAll('[data-jump]'));J.count=t.querySelector('.jTrailCount');
+  }
+  if(!J.warp){
+    const w=document.createElement('div');w.className='jWarp';w.setAttribute('aria-hidden','true');
+    w.innerHTML='<div class="jWarpCore"><small></small><div class="jWarpIcon"></div><strong></strong><span></span></div>';
+    caseBox.appendChild(w);J.warp=w;
+  }
+  caseBox.addEventListener('click',e=>{
+    const b=e.target.closest('[data-jump]');if(!b)return;
+    jump(Number(b.dataset.jump),0);
+  });
+  caseBox.addEventListener('scroll',()=>{J.lastScrollAt=performance.now()}, {passive:true});
+  // Hovering or focusing a destination is intent too: warm that world while
+  // the pointer settles, so the click itself only has to run the transition.
+  // The same cue works on the landing page's cards and shelf links.
+  const target=e=>e.target.closest?.('[data-jump],[data-pick],.card[data-id],#shelf a[href^="#project-"]');
+  const warmTarget=b=>{
+    if(J.warping||!b)return;
+    const raw=b.dataset.jump??b.dataset.pick;
+    let i=raw==null?-1:Number(raw);
+    if(raw==null){
+      const id=b.dataset.id||(b.getAttribute('href')||'').replace(/^#project-/,'').split('/')[0];
+      i=projects.findIndex(p=>p.id===id);
+    }
+    if(!Number.isInteger(i)||i<0||i>=projects.length)return;
+    if(!caseBox.open){
+      if(tourLocale!==lang||!J.worlds.length)prepareTour(i);
+      else if(!J.mounted.has(i))jtMount(i);
+      return;
+    }
+    if(tourLocale!==lang||!J.worlds.length||J.mounted.has(i))return;
+    jtMount(i);
+  };
+  document.addEventListener('pointerover',e=>{
+    const b=target(e);if(!b)return;
+    clearTimeout(J.pickTimer);
+    J.pickTimer=setTimeout(()=>warmTarget(b),70);
+  });
+  document.addEventListener('pointerdown',()=>clearTimeout(J.pickTimer));
+  document.addEventListener('focusin',e=>{clearTimeout(J.pickTimer);J.pickTimer=setTimeout(()=>warmTarget(target(e)),120)});
+}
+
+// Warm the reading experience only when there is intent to use it. The first
+// paint should belong to the landing page (and its hero motion), not to a
+// hidden dialog that may never be opened. Wheel, touch, keys, scrolling and a
+// pointer arriving over the page all preheat the first world at idle priority.
+function warmUp(){
+  if(tourLocale===lang&&J.worlds.length)return;
+  if(warmUp.armed)return;
+  warmUp.armed=true;
+  let queued=false,done=false;
+  const events=['pointermove','pointerdown','touchstart','wheel','keydown','scroll'];
+  const cleanup=()=>{for(const name of events)removeEventListener(name,onIntent)};
+  const run=()=>{
+    if(done)return;
+    done=true;warmUp.armed=false;
+    if(tourLocale!==lang||!J.worlds.length)prepareTour(activeIndex);
+  };
+  function onIntent(){
+    if(done||queued)return;
+    queued=true;cleanup();
+    if('requestIdleCallback'in window)requestIdleCallback(run,{timeout:1600});
+    else setTimeout(run,60);
+  }
+  for(const name of events)addEventListener(name,onIntent,{passive:true});
+}
+
+initJourney();
+render();
+route();
+warmUp();

@@ -94,7 +94,8 @@ function focusLine(el){
  pre.scrollTop+=offset-pre.clientHeight*.24
 }
 function chooseOption(i,key,n){
- const scope=$('body').children[i]
+ const scope=$('body').querySelector('.story[data-project="'+i+'"]')
+ if(!scope)return
  scope.querySelectorAll('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset[key])===n))
 }
 function flow(i,n){
@@ -167,7 +168,7 @@ function calculate(i,n){
  el.innerHTML=`<div class="labgraphic">${labGraphic(i,n)}<div class="cellrow">${cells.map(c=>`<span>${c}</span>`).join('')}</div></div><div><strong>${metric}</strong><p>${text}</p></div>`
 }
 function resetLab(i){
- const slider=$('body').children[i].querySelector('input[type=range]')
+ const slider=$('body').querySelector('.story[data-project="'+i+'"] input[type=range]')
  if(slider)slider.value=slider.defaultValue
  calculate(i,slider?Number(slider.value):0)
 }
@@ -209,8 +210,21 @@ $('pauseHero').onclick=()=>{
 }
 function autoLabel(){
  const b=$('autoSlide')
- b.ariaLabel=autoTimer?T('暂停轮播','Pause slideshow'):T('播放轮播','Play slideshow')
+ b.ariaLabel=autoTimer?T('暂停作品动画','Pause showcase reel'):T('播放作品动画','Play showcase reel')
+ b.title=autoTimer?T('暂停作品动画','Pause showcase reel'):T('播放作品动画','Play showcase reel')
  b.innerHTML=autoTimer?pauseIcon():playIcon()
+}
+function playScene(){
+ const card=$('grid').children[slide]
+ if(!card||reduce.matches)return
+ const screen=card.querySelector('.screen')
+ const frames=screen?['manual-web.png','summary.png']:card.classList.contains('xr')?['sido21.webp','sido27.webp']:[]
+ if(card.querySelector('.sceneFrame'))return
+ for(const src of frames){
+  const img=new Image()
+  img.alt='';img.decoding='async';img.className='sceneFrame';img.src=src
+  ;(screen||card).append(img)
+ }
 }
 function stopReel(){
  clearInterval(autoTimer);autoTimer=0
@@ -225,6 +239,7 @@ function markSlide(n){
   card.querySelectorAll('button,a').forEach(link=>link.tabIndex=n===k?0:-1)
   $('pages').children[k]?.setAttribute('aria-pressed',n===k)
  })
+ if(autoTimer)playScene()
  $('prevSlide').disabled=n===0
  $('nextSlide').disabled=n===cards.length-1
  $('announcer').textContent=(n+1)+' / '+cards.length+' · '+cards[n].querySelector('h3').textContent
@@ -284,7 +299,7 @@ $('pages').onclick=e=>{
 $('autoSlide').onclick=()=>{
  if(autoTimer){stopReel();return}
  autoTimer=setInterval(()=>{const next=(slide+1)%$('grid').children.length;goToSlide(next,next!==0)},5500)
- $('reel').classList.add('playing');autoLabel()
+ $('reel').classList.add('playing');autoLabel();playScene()
 }
 for(const ev of ['pointerdown','wheel','focusin'])$('grid').addEventListener(ev,()=>{pendingSlide=null;if(autoTimer)stopReel()},{passive:true})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReel()})

@@ -368,3 +368,7 @@
 @media(min-width:1100px) and (min-height:520px){
  #case #chapters button{width:max-content}
 }
+
+/* The tour is a full-screen reader. Keep the landing page out of paint while it is open. */
+html.reading > body > header,html.reading > body > main,html.reading > body > footer{display:none}
+#case .story{contain:layout style}
