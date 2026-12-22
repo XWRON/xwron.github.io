@@ -428,24 +428,21 @@ function initJourney(){
   document.addEventListener('focusin',e=>{clearTimeout(J.pickTimer);J.pickTimer=setTimeout(()=>warmTarget(target(e)),120)});
 }
 
-// Warm the reading experience only when there is intent to use it. The first
-// paint should belong to the landing page (and its hero motion), not to a
-// hidden dialog that may never be opened. Wheel, touch, keys, scrolling and a
-// pointer arriving over the page all preheat the first world at idle priority.
+// Defer chapter construction until a project link gets attention.
 function warmUp(){
   if(tourLocale===lang&&J.worlds.length)return;
   if(warmUp.armed)return;
   warmUp.armed=true;
   let queued=false,done=false;
-  const events=['pointermove','pointerdown','touchstart','wheel','keydown','scroll'];
+  const events=['pointerover','focusin'];
   const cleanup=()=>{for(const name of events)removeEventListener(name,onIntent)};
   const run=()=>{
     if(done)return;
     done=true;warmUp.armed=false;
     if(tourLocale!==lang||!J.worlds.length)prepareTour(activeIndex);
   };
-  function onIntent(){
-    if(done||queued)return;
+  function onIntent(e){
+    if(done||queued||!e.target.closest?.('a[href^="#project-"],#grid'))return;
     queued=true;cleanup();
     if('requestIdleCallback'in window)requestIdleCallback(run,{timeout:1600});
     else setTimeout(run,60);

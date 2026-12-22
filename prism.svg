@@ -1,25 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 660">
 <defs>
- <linearGradient id="face" x1=".07" y1="0" x2=".84" y2="1">
-  <stop stop-color="#fffbfd"/><stop offset=".09" stop-color="#e2caff"/><stop offset=".22" stop-color="#8bb3ff"/><stop offset=".38" stop-color="#3161fc"/><stop offset=".53" stop-color="#1622af"/><stop offset=".64" stop-color="#6556f7"/><stop offset=".83" stop-color="#8dcbff"/><stop offset=".95" stop-color="#d8ffff"/><stop offset="1" stop-color="#859aff"/>
- </linearGradient>
- <linearGradient id="glass" x1="0" y1=".25" x2="1" y2=".64">
-  <stop stop-color="#7e7dfb"/><stop offset=".1" stop-color="#fdfcff"/><stop offset=".18" stop-color="#5a7bff"/><stop offset=".38" stop-color="#10157d"/><stop offset=".5" stop-color="#412cdc"/><stop offset=".72" stop-color="#14aafd"/><stop offset=".87" stop-color="#c4fbff"/><stop offset="1" stop-color="#6643ed"/>
- </linearGradient>
- <linearGradient id="edge" x2=".8" y2="1">
-  <stop stop-color="#fff"/><stop offset=".25" stop-color="#66eaff"/><stop offset=".38" stop-color="#fff"/><stop offset=".51" stop-color="#4b6ffd"/><stop offset=".7" stop-color="#fff"/><stop offset=".9" stop-color="#ffdaff"/><stop offset="1" stop-color="#5dbaff"/>
- </linearGradient>
- <linearGradient id="side" x2=".28" y2="1">
-  <stop stop-color="#fff"/><stop offset=".16" stop-color="#a6a2fb"/><stop offset=".28" stop-color="#2041ba"/><stop offset=".4" stop-color="#1bcaff"/><stop offset=".57" stop-color="#2629b7"/><stop offset=".8" stop-color="#132182"/><stop offset=".92" stop-color="#876cff"/><stop offset="1" stop-color="#fcbcfb"/>
- </linearGradient>
- <linearGradient id="shine" x1=".26" y1=".2" x2=".72" y2=".7">
-  <stop stop-color="white" stop-opacity="0"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".72"/><stop offset=".355" stop-color="#cedbff" stop-opacity=".08"/><stop offset="1" stop-color="white" stop-opacity="0"/>
- </linearGradient>
+ <linearGradient id="face" x1=".04" y1=".1" x2=".94" y2=".83"><stop offset="0" stop-color="#12151d"/><stop offset=".12" stop-color="#313244"/><stop offset=".19" stop-color="#222f3e"/><stop offset=".25" stop-color="#17292f"/><stop offset=".33" stop-color="#0d1219"/><stop offset=".42" stop-color="#080a10"/><stop offset=".53" stop-color="#11121c"/><stop offset=".61" stop-color="#232033"/><stop offset=".67" stop-color="#323049"/><stop offset=".735" stop-color="#243344"/><stop offset=".79" stop-color="#1d3639"/><stop offset=".86" stop-color="#121c25"/><stop offset=".97" stop-color="#090b12"/><stop offset="1" stop-color="#161621"/></linearGradient>
+ <linearGradient id="glass" x1=".06" y1="0" x2=".94" y2=".96"><stop offset="0" stop-color="#6b728b"/><stop offset=".09" stop-color="#243740"/><stop offset=".16" stop-color="#0b0e16"/><stop offset=".36" stop-color="#141929"/><stop offset=".49" stop-color="#0a0e16"/><stop offset=".58" stop-color="#161427"/><stop offset=".68" stop-color="#34324f"/><stop offset=".79" stop-color="#1d3a41"/><stop offset=".86" stop-color="#0d101b"/><stop offset="1" stop-color="#07090f"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1=".08" x2=".78" y2=".97"><stop offset="0" stop-color="#c5d6ec"/><stop offset=".11" stop-color="#555980"/><stop offset=".19" stop-color="#749ba0"/><stop offset=".25" stop-color="#293745"/><stop offset=".36" stop-color="#151a26"/><stop offset=".47" stop-color="#474b6e"/><stop offset=".56" stop-color="#9584b4"/><stop offset=".62" stop-color="#55456f"/><stop offset=".74" stop-color="#4b7d8d"/><stop offset=".82" stop-color="#93bcad"/><stop offset=".88" stop-color="#524d69"/><stop offset=".95" stop-color="#27263c"/><stop offset="1" stop-color="#8c90a0"/></linearGradient>
+ <linearGradient id="side" x2=".24" y2="1"><stop offset="0" stop-color="#434258"/><stop offset=".15" stop-color="#11141d"/><stop offset=".38" stop-color="#0a0c13"/><stop offset=".56" stop-color="#252139"/><stop offset=".72" stop-color="#152435"/><stop offset="1" stop-color="#070912"/></linearGradient>
+ <linearGradient id="shine" x1=".12" y1=".02" x2=".78" y2=".99"><stop offset="0" stop-color="#11141c"/><stop offset=".08" stop-color="#23243b"/><stop offset=".138" stop-color="#393859"/><stop offset=".17" stop-color="#314457"/><stop offset=".23" stop-color="#1f3439"/><stop offset=".35" stop-color="#121621"/><stop offset=".51" stop-color="#090a0f"/><stop offset=".68" stop-color="#161725"/><stop offset=".76" stop-color="#354252"/><stop offset=".80" stop-color="#395156"/><stop offset=".86" stop-color="#2c2e49"/><stop offset=".93" stop-color="#151826"/><stop offset="1" stop-color="#090b12"/></linearGradient>
  <path id="x" d="M-238 -196Q-244 -204 -233 -204H-89Q-80 -204 -74 -196L233 194Q241 204 230 204H83Q75 204 69 196ZM119 -204H252Q262 -204 255 -195L102 -8L34 -95L104 -197Q110 -204 119 -204ZM-105 6L-37 93L-110 197Q-116 204 -125 204H-254Q-264 204 -257 195Z" fill-rule="nonzero"/>
  <g id="plate" stroke-linejoin="round">
   <use href="#x" fill="url(#side)" stroke="url(#side)" stroke-width="6"/>
-  <use href="#x" x="7" y="3" fill="url(#glass)" stroke="url(#edge)" stroke-width="4"/>
-  <use href="#x" x="9" y="4" fill="url(#face)" fill-opacity=".56" stroke="white" stroke-opacity=".8" stroke-width="1.4"/>
+  <use href="#x" x="7" y="3" fill="url(#glass)" stroke="url(#edge)" stroke-width="2.8"/>
+  <use href="#x" x="9" y="4" fill="url(#face)" fill-opacity=".93" stroke="#b7c7df" stroke-opacity=".29" stroke-width="1.4"/>
  </g>
 </defs>
 <g transform="translate(304 291) matrix(.9 -.19 .085 1 0 0)">
@@ -30,9 +20,9 @@
  <use href="#plate" x="88" y="48"/>
  <use href="#plate" x="110" y="60"/>
  <g transform="translate(119 64)" stroke-linejoin="round">
-  <use href="#x" fill="url(#face)" stroke="url(#edge)" stroke-width="5"/>
+  <use href="#x" fill="url(#face)" stroke="url(#edge)" stroke-width="3"/>
   <path d="M-235 -201L-148 -201 159 201H81Q76 201 72 195Z" fill="url(#glass)" opacity=".48"/>
   <path d="M-230 -200H-89Q-82 -200 -78 -194L229 200Z" fill="url(#shine)" opacity=".52"/>
-  <use href="#x" fill="url(#shine)" opacity=".52" stroke="white" stroke-width="1.8"/>
+  <use href="#x" fill="url(#shine)" opacity=".52" stroke="#cedaf2" stroke-opacity=".48" stroke-width=".9"/>
  </g>
 </g></svg>
