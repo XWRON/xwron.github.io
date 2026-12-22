@@ -254,3 +254,117 @@
  .flowpick [aria-pressed=true]{transition:background .32s var(--ease)}
  .tourbar .meter{transition:background-color .35s}
 }
+
+/* Project switcher and section navigation */
+#case{--rail-space:134px;outline:none;overflow-anchor:none;scroll-behavior:auto}
+#case .tourbar{z-index:12;background:color-mix(in srgb,var(--bg) 97%,transparent);border:0;box-shadow:0 1px var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+#case .tourline{max-width:none;margin:auto;padding:0 clamp(22px,4vw,70px);height:68px;display:flex;align-items:center;gap:12px}
+#case #allWork{color:var(--ink);font-size:15px;font-weight:560;height:44px;gap:8px;display:inline-flex;align-items:center}
+#case #allWork:before{content:none}
+#allWork svg{width:18px;height:18px}
+.projectSwitch{position:relative;margin-left:auto}
+#case #choose{display:flex;align-items:center;gap:10px;max-width:none;width:auto;font-size:15px;line-height:1.2;letter-spacing:-.01em;font-weight:600;padding:6px 13px 6px 6px;min-height:42px;border-radius:30px;background:var(--soft);transition:background .18s}
+#case #choose:hover,#case #choose[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 9%,var(--bg))}
+#case button:focus:not(:focus-visible){outline:none}
+#case .tourbar button:focus-visible,#case #chapters button:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+#case .pictogram{display:grid;place-items:center;flex:none;background:linear-gradient(145deg,color-mix(in srgb,var(--tone) 52%,white),var(--tone) 72%);box-shadow:inset 0 1px 2px #fff6,inset 0 -1px 1px #0001;width:38px;height:38px;border-radius:11px;color:white}
+#case .pictogram svg{width:61%;height:61%;stroke-width:1.65;fill:none}
+#case #choiceIcon{width:30px;height:30px;border-radius:50%}
+#choiceNumber,.ordinal{font-variant-numeric:tabular-nums;font-weight:500;color:var(--muted);font-size:13px}
+#choose>svg{width:15px;height:15px;transition:transform .22s}
+#choose[aria-expanded=true]>svg{transform:rotate(180deg)}
+#case .utility{gap:8px;display:flex;align-items:center}
+#case .utility button{width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--ink);display:grid;place-items:center}
+#case .utility button:hover{background:var(--line)}
+#case .utility svg{width:18px;height:18px;stroke-width:1.9}
+#case .meter{height:2px;bottom:0;will-change:transform}
+#projectMenu{position:absolute;top:calc(100% + 10px);right:0;z-index:15;width:324px;max-height:calc(100dvh - 96px);padding:10px;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;border:1px solid var(--line);border-radius:24px;background:var(--bg);box-shadow:0 18px 65px #0002,0 2px 10px #00000009;transform-origin:top right}
+#projectMenu[hidden]{display:none}
+#menuHeading{font-size:13px;color:var(--muted);padding:7px 13px 10px;font-weight:550}
+#projectOptions button{display:flex;gap:12px;text-align:left;width:100%;align-items:center;min-height:61px;padding:9px 12px;border-radius:15px;transition:background .18s}
+#projectOptions button:hover{background:var(--soft)}
+#projectOptions button[aria-current]{background:color-mix(in srgb,var(--tone) 10%,var(--bg))}
+.projectText{display:grid;gap:3px;line-height:1.3}
+.projectText strong{font-size:15px;font-weight:600;letter-spacing:-.012em}
+.projectText small{color:var(--muted);font-size:12px}
+#projectOptions .ordinal,#projectOptions .tick{margin-left:auto}
+.tick{display:none;color:var(--link)}
+.tick svg{width:18px;height:18px;stroke-width:2.4}
+#projectOptions [aria-current] .ordinal{display:none}
+#projectOptions [aria-current] .tick{display:flex}
+#case #chapters{margin:0;padding:0;display:flex;gap:0;font-size:14px;z-index:9}
+#case #chapters button{box-shadow:none;display:flex;align-items:center;border-radius:20px;height:42px;padding:0;font-size:14px;font-weight:500;color:var(--muted);transition:color .18s}
+#case #chapters [aria-current],#case #chapters button:hover{color:var(--ink)}
+#case #chapters [aria-current]{font-weight:650}
+.railName,#chapters i{display:none}
+#copyNotice{position:absolute;top:calc(100% + 12px);right:4vw;pointer-events:none;color:var(--bg);background:var(--ink);font-size:13px;border-radius:20px;padding:8px 15px}
+#copyNotice:empty{display:none}
+@media(min-width:1100px) and (min-height:520px){
+ #case .story{--g:max(var(--rail-space),calc((100% - 1040px)/2))}
+ #case #chapters{position:fixed;top:calc(50% + 30px);transform:translateY(-50%);right:clamp(22px,2.5vw,48px);flex-direction:column;align-items:flex-end;gap:2px}
+ #chapters .shortName{display:none}
+ #case #chapters button{gap:13px;justify-content:flex-end;min-width:96px;padding:0 6px;font-size:13px;line-height:1.4}
+ #case #chapters .railName{display:block;transition:transform .22s var(--ease)}
+ #case #chapters button:hover .railName{transform:translateX(-3px)}
+ #case #chapters i{position:relative;display:block;width:7px;height:7px;background:color-mix(in srgb,var(--ink) 26%,var(--bg));border-radius:50%;transition:background .2s,transform .25s var(--ease)}
+ #case #chapters i:before{content:"";position:absolute;inset:-6px;border:1px solid currentColor;border-radius:50%;scale:.7;opacity:0;transition:scale .24s var(--ease),opacity .24s}
+ #case #chapters button:hover i{background:var(--muted)}
+ #case #chapters [aria-current] i{background:var(--tone);color:var(--tone)}
+ .dark #case #chapters [aria-current] i{background:color-mix(in srgb,var(--tone) 47%,white);color:color-mix(in srgb,var(--tone) 47%,white)}
+ #case #chapters [aria-current] i:before{scale:1;opacity:.77}
+}
+@media(max-width:1099px),(max-height:519px){
+ #case .tourline{height:58px;gap:10px;padding-inline:4vw}
+ #case #chapters{position:sticky;top:58px;background:var(--bg);padding-inline:4vw;width:100%;justify-content:space-between;box-shadow:0 1px var(--line)}
+ #case #chapters button{height:40px;min-height:40px;justify-content:center;flex:1;font-size:13px;position:relative}
+ #case #chapters button:after{content:"";position:absolute;bottom:0;left:calc(50% - 10px);width:20px;height:3px;border-radius:4px;background:var(--tone);transform:scaleX(0);transition:transform .2s}
+ #case #chapters [aria-current]:after{transform:scaleX(1)}
+ #case .tourbar{box-shadow:none}
+ #case .meter{display:none}
+ #projectMenu{position:fixed;top:54px;right:4vw;max-width:92vw;max-height:calc(100dvh - 68px)}
+}
+@media(max-width:600px){
+ #case .tourline{padding-inline:12px;gap:6px}
+ #case #allWork{font-size:13px;gap:1px}
+ #case #choose{font-size:13px;gap:6px;padding:4px 8px 4px 4px;min-height:36px}
+ #case #choiceIcon{width:26px;height:26px}
+ #case .utility{gap:4px}
+ #case .utility button{height:34px;width:34px}
+ #choiceNumber{display:none}
+ #case #chapters{padding-inline:7px}
+ #case #chapters button{font-size:12px}
+}
+@media(max-width:375px){
+ #case #allWork span{display:none}
+ #case #allWork{min-width:32px;justify-content:center}
+ #case #allWork svg{width:22px;height:22px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #projectMenu:not([hidden]){animation:projectList .2s var(--ease)}
+ @keyframes projectList{from{opacity:0;transform:translate3d(0,-5px,0) scale(.975)}}
+}
+#case .stage .storyWidth,#case .stage .storyText,#case .stage .storyLead{transition:none}
+#case .opening .showcase,#case .opening .trial,#case .opening .visual,#case .flowpick button{animation:none}
+#case .stage{contain:layout style}
+
+/* Lay out the inert reader during idle time, before the first open. */
+#case.prepared:not([open]){position:fixed;display:block;visibility:hidden;pointer-events:none;z-index:-1;contain:strict}
+#case .story[data-project] .storyLead p{ text-wrap:pretty }
+#case .tourline .projectSwitch{flex-shrink:0}
+#case .meter{pointer-events:none}
+@media(min-width:1100px) and (min-height:520px){
+ #case .story{--rail-space:clamp(142px,12vw,188px)}
+ #case #chapters{right:clamp(18px,2vw,42px)}
+ #case #chapters button{padding:0 8px}
+}
+@media(max-height:519px){
+ #projectOptions button{padding-block:6px;min-height:52px}
+ #projectMenu{max-height:calc(100dvh - 68px)}
+}
+
+#case .tourbar:focus{outline:none}
+#case #allWork{border-radius:13px}
+#case #allWork:focus-visible{outline-offset:0}
+@media(min-width:1100px) and (min-height:520px){
+ #case #chapters button{width:max-content}
+}

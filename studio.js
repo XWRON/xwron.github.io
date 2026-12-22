@@ -5,7 +5,8 @@ function artwork(i){
 function preview(i){
  return `<div class="visual ${projects[i].id}">${artwork(i)}<div><small>${i===4?'HACK4GOOD　/　WEB':'UGREEN　/　NAS'}</small><strong>${i===4?T('这间屋子，需要准备什么？','What fits this room?'):T('文件去哪，由你确认。','You decide what moves.')}</strong><a class="btn" href="#project-${projects[i].id}/lab">${i===4?T('试试时间轴','Try the timeline'):T('模拟一次审批','Simulate approval')}</a></div></div>`
 }
-const details=()=>[
+const detailCache={}
+const details=()=>detailCache[lang]??=[
  [
  T('中断之后，先检查历史。','Check history after a disconnect.'),
  T('写入恢复了，会议就完整了吗？','Is a successful write enough?'),
@@ -101,7 +102,7 @@ function flow(i,n){
  const z=details()[i],el=$('path'+i)
  el.innerHTML=`<b>${z[4][n]}</b><p>${z[5][n]}</p>`
  el.parentElement.querySelectorAll('.flowNode').forEach((node,k)=>node.classList.toggle('lit',k===n))
- if(!reduce.matches)el.parentElement.querySelector('.signal').animate([{opacity:.76},{opacity:1}],{duration:280})
+ if(caseBox.open&&!reduce.matches)el.parentElement.querySelector('.signal').animate([{opacity:.76},{opacity:1}],{duration:280})
  el.dataset.n=n
 }
 function tourSuffix(i,j){
@@ -171,7 +172,7 @@ function resetLab(i){
  calculate(i,slider?Number(slider.value):0)
 }
 function setupStudio(){
- requestAnimationFrame(()=>document.querySelectorAll('.editor .codepane').forEach(focusLine))
+
  projects.forEach((p,i)=>{flow(i,0);viewCode(i,0);resetLab(i)})
 }
 $('body').addEventListener('click',e=>{
@@ -338,15 +339,4 @@ function labGraphic(i,n){
  if(i===1)return `<div class="timing" aria-hidden="true"><i></i><b style="width:${n/9.8}%"></b></div>`
  if(i===4)return `<svg class="windgraph" viewBox="0 0 300 82" aria-hidden="true"><path d="M0 74H300M100 10V74" stroke="currentColor" stroke-dasharray="3 5" opacity=".35" fill="none"/><path d="M0 10 Q150 74 300 74" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="${n*50}" cy="${74-64*(1-n/6)**2}" r="6" fill="currentColor"/></svg>`
  return ''
-}
-
-function revealProject(origin){
- const r=origin.getBoundingClientRect()
- const cx=Math.max(0,Math.min(innerWidth,r.left+r.width/2))
- const cy=Math.max(0,Math.min(innerHeight,r.top+r.height/2))
- const w=Math.min(innerWidth*.47,Math.max(120,r.width/2))
- const h=Math.min(innerHeight*.43,Math.max(80,r.height/2))
- const clip=[cy-h,innerWidth-cx-w,innerHeight-cy-h,cx-w].map(v=>Math.max(0,v)+'px').join(' ')
- caseBox.animate([{clipPath:'inset('+clip+' round 28px)'},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],
-  {duration:470,easing:'cubic-bezier(.22,.72,.18,1)'})
 }
