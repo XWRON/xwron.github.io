@@ -81,9 +81,11 @@
    if(!enabled){hideControls(false);return}
    const h=home.offsetHeight,w=heroPrism.offsetWidth,scale=w/720
    const cx=heroPrism.offsetLeft,cy=heroPrism.offsetTop
+   // Use the untransformed layout even when the overview is receding behind the reel.
    const targets=icons.map(icon=>{
-     const r=icon.getBoundingClientRect()
-     return {x:r.left+r.width/2,y:r.top+scrollY+r.height/2,size:icon.offsetWidth}
+     let x=icon.offsetWidth/2,y=icon.offsetHeight/2
+     for(let n=icon;n;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}
+     return {x,y,size:icon.offsetWidth}
    })
    end=Math.max(1,h-66)
    const cols=targets.filter(v=>Math.abs(v.y-targets[0].y)<4).length

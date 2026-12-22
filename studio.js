@@ -217,11 +217,61 @@ function playScene(){
   ;(screen||card).append(img)
  }
 }
-function stopReel(){
- clearInterval(autoTimer);autoTimer=0
- $('reel').classList.remove('playing')
+// The clock runs only while the showcase is in view. A deliberate pause survives re-entry.
+const reelState={visible:false,paused:false,manual:false,remaining:5500,deadline:0}
+function stopReel(hold=false){
+ if(autoTimer)reelState.remaining=Math.max(60,reelState.deadline-performance.now())
+ clearTimeout(autoTimer);autoTimer=0
+ const reel=$('reel')
+ if(!hold){reel.classList.remove('playing');reelState.remaining=5500}
+ reel.classList.toggle('held',hold&&reel.classList.contains('playing'))
+ $('announcer').setAttribute('aria-live','polite')
  autoLabel()
 }
+function reelTick(){
+ autoTimer=0
+ const count=$('grid').children.length
+ if(!count||document.hidden||caseBox.open||viewer.open||!reelState.visible){stopReel();return}
+ reelState.remaining=5500
+ const next=(slide+1)%count
+ if(count===1){
+   const card=$('grid').firstElementChild
+   for(const a of card.getAnimations({subtree:true}))if(a instanceof CSSAnimation)a.currentTime=0
+ }else{
+   goToSlide(next,next!==0)
+   if(!next)softReveal($('grid'))
+ }
+ startReel()
+}
+function startReel(){
+ if(autoTimer||!$('grid').children.length||document.hidden||caseBox.open||viewer.open)return
+ const reel=$('reel')
+ reelState.deadline=performance.now()+reelState.remaining
+ autoTimer=setTimeout(reelTick,reelState.remaining)
+ $('announcer').setAttribute('aria-live','off')
+ reel.classList.remove('held')
+ reel.classList.add('playing')
+ playScene();autoLabel()
+}
+function syncReel(){
+ const grid=$('grid')
+ if(!grid.children.length)return
+ const r=grid.getBoundingClientRect(),top=$('head').offsetHeight
+ const visible=Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(top,r.top))
+ const ratio=visible/Math.max(1,Math.min(r.height,innerHeight-top))
+ if(ratio<.16){
+   if(reelState.visible||autoTimer)stopReel()
+   reelState.visible=false;reelState.manual=false
+   return
+ }
+ if(ratio>=.57)reelState.visible=true
+ if(document.hidden||caseBox.open||viewer.open){if(autoTimer)stopReel();return}
+ if(reelState.visible&&!reelState.paused&&!reelState.manual&&!reduce.matches)startReel()
+}
+function browseManually(){
+ reelState.manual=true;pendingSlide=null;stopReel()
+}
+
 function markSlide(n){
  slide=n
  const cards=[...$('grid').children]
@@ -244,7 +294,7 @@ function goToSlide(n,smooth=true){
  markSlide(n)
 }
 function initReel(){
- stopReel()
+ stopReel();reelState.manual=false;queueReelCheck()
  const cards=[...$('grid').children]
  $('reel').ariaLabel=T('精选展示','Highlights')
  $('grid').ariaLabel=T('用左右方向键切换作品','Switch projects with the left and right arrows')
@@ -277,24 +327,42 @@ $('grid').addEventListener('scrollend',()=>{
 })
 $('reel').addEventListener('keydown',e=>{
  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
- e.preventDefault();stopReel()
+ e.preventDefault();browseManually()
  if(e.target.closest('.card'))$('grid').focus({preventScroll:true})
  goToSlide(({Home:0,End:$('grid').children.length-1,ArrowLeft:slide-1,ArrowRight:slide+1})[e.key])
 })
-$('prevSlide').onclick=()=>{stopReel();goToSlide(slide-1)}
-$('nextSlide').onclick=()=>{stopReel();goToSlide(slide+1)}
+$('prevSlide').onclick=()=>{browseManually();goToSlide(slide-1)}
+$('nextSlide').onclick=()=>{browseManually();goToSlide(slide+1)}
 $('pages').onclick=e=>{
  let n=[...$('pages').children].indexOf(e.target.closest('button'))
- if(n>=0){stopReel();goToSlide(n)}
+ if(n>=0){browseManually();goToSlide(n)}
 }
 $('autoSlide').onclick=()=>{
- if(autoTimer){stopReel();return}
- autoTimer=setInterval(()=>{const next=(slide+1)%$('grid').children.length;goToSlide(next,next!==0);if(!next)softReveal($('grid'))},5500)
- $('reel').classList.add('playing');autoLabel();playScene()
+ if(autoTimer){reelState.paused=true;stopReel(true);return}
+ reelState.visible=true;reelState.paused=false;reelState.manual=false;startReel()
 }
-for(const ev of ['pointerdown','wheel','focusin'])$('grid').addEventListener(ev,()=>{pendingSlide=null;if(autoTimer)stopReel()},{passive:true})
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReel()})
-if('IntersectionObserver'in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)stopReel()}).observe($('reel'))
+// Vertical scrolling through a slide must not count as scrubbing through slides.
+const deck=$('grid')
+let dragOrigin=null
+deck.addEventListener('pointerdown',e=>{dragOrigin={x:e.clientX,y:e.clientY}},{passive:true})
+deck.addEventListener('pointermove',e=>{
+ if(!dragOrigin)return
+ const dx=Math.abs(e.clientX-dragOrigin.x),dy=Math.abs(e.clientY-dragOrigin.y)
+ if(dx>9&&dx>dy){browseManually();dragOrigin=null}
+},{passive:true})
+for(const type of ['pointerup','pointercancel','pointerleave'])deck.addEventListener(type,()=>dragOrigin=null)
+deck.addEventListener('wheel',e=>{if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))browseManually()},{passive:true})
+deck.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))browseManually()})
+deck.addEventListener('scroll',()=>{if(pendingSlide===null&&autoTimer&&Math.abs(deck.scrollLeft-(deck.children[slide].offsetLeft-deck.firstElementChild.offsetLeft))>10)browseManually()},{passive:true})
+let reelCheck=0
+function queueReelCheck(){
+ if(!reelCheck)reelCheck=requestAnimationFrame(()=>{reelCheck=0;syncReel()})
+}
+document.addEventListener('visibilitychange',()=>document.hidden?stopReel():queueReelCheck())
+for(const d of [caseBox,viewer])d.addEventListener('close',queueReelCheck)
+for(const name of ['resize','pageshow','scroll'])addEventListener(name,queueReelCheck,{passive:true})
+reduce.addEventListener('change',queueReelCheck)
+
 addEventListener('resize',()=>{if($('grid').children.length)goToSlide(slide,false)})
 function openProof(screen,n){
  stopReel();screenMode=screen;proofIndex=(n+3)%3

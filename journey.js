@@ -33,7 +33,9 @@ function jtPassageHTML(i){
   const c=jtCopy(), a=projects[i], b=projects[i+1];
   return `<section class="passage" data-from="${i}" data-to="${i+1}" style="--next:${brandColors[i+1]}" aria-hidden="true">
     <div class="passageSticky">
-      <div class="pScene"><i class="pAura pAuraA"></i><i class="pAura pAuraB"></i><span class="pBigNum">${jtPad(i+2)}</span><i class="pHalo"></i><i class="pLens"></i>
+      <div class="pScene"><span class="pBigNum">${jtPad(i+2)}</span><i class="pHalo"></i>
+        <div class="pTrail">${Array.from({length:[2,4,7,9,3][i]},(_,n)=>`<i style="--n:${n}"></i>`).join('')}</div>
+        <i class="pLens"></i>
         <div class="pIcons"><span class="pIconOld">${svg(iconPaths[i])}</span><span class="pIconNew">${svg(iconPaths[i+1])}</span></div>
       </div>
       <div class="pWords">

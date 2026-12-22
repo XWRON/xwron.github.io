@@ -1,0 +1,84 @@
+/* Light threads connect the overview to the larger stage. */
+#projects #shelf{margin-bottom:0;transform-origin:50% 80%}
+#confluence{height:clamp(128px,17svh,192px);position:relative;pointer-events:none;mask-image:linear-gradient(transparent,#000 25%,#000 85%,transparent)}
+#confluence svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#confluence path{vector-effect:non-scaling-stroke;stroke:#bacdea22;stroke-width:1;fill:none}
+#confluence path.trace{stroke:#b2bce8;stroke-dasharray:.26 1.5;stroke-linecap:round}
+#confluence path.trace:nth-child(4n){stroke:#9ac6c0}
+#confluence i{position:absolute;left:50%;top:66.66%;translate:-50% -50%;width:min(85%,640px);height:70%;background:radial-gradient(ellipse 10% 4%,#f1f8ff,transparent 65%),radial-gradient(ellipse 34% 1.2%,#9ab4f7,transparent),radial-gradient(ellipse 48% 48%,#8b93cb36,transparent)}
+#reel{transform-origin:center 32%}
+#proofs .award{transform-origin:center 88%}
+#proofs .award figure{animation:none;perspective:850px}
+#proofs .award img{transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+#proofs .award:is(:hover,:focus-visible) img{transform:translateY(-5px) rotateY(-7deg) scale(1.045);box-shadow:10px 20px 29px #0006}
+#proofs .award:nth-child(2):is(:hover,:focus-visible) img{transform:translateY(-5px) rotateY(7deg) scale(1.045)}
+#records .record{position:relative}
+#records .record:before{content:"";position:absolute;inset:-1px 0 auto;height:1px;background:linear-gradient(90deg,var(--tone),transparent);transform-origin:left;transform:scaleX(0);transition:transform .5s var(--ease)}
+#records .record:is(:focus-visible,:hover):before{transform:scaleX(1)}
+#contact:before{content:none}
+#contact .echo{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden;mask-image:linear-gradient(90deg,black,transparent 32% 68%,black)}
+#contact .echo i{position:absolute;inset:0 auto 0 -23vw;width:49vw;background:url(prism.svg?v=raven) center/100% auto no-repeat}
+#contact .echo i+i{left:auto;right:-23vw}
+#reel.solo .reelbar{display:flex}
+#reel.solo .reelbar>:not(#autoSlide){display:none}
+#reel.held .current *,#reel.held .current .cardcopy:after,#reel.held #pages i:before{animation-play-state:paused!important}
+#reel.held #autoSlide{background:var(--soft);color:var(--ink)}
+/* Each demonstration follows the action of its project. */
+@media(prefers-reduced-motion:no-preference){
+ #reel.playing .current .sheet i,#reel.playing .current .paper i{transform-origin:left;animation:writeLine .62s var(--ease) both}
+ #reel.playing .current .art i:nth-of-type(1){animation-delay:.45s}
+ #reel.playing .current .art i:nth-of-type(2){animation-delay:1s}
+ #reel.playing .current .art i:nth-of-type(3){animation-delay:1.55s}
+ @keyframes writeLine{from{opacity:0;scale:.06 1}to{opacity:1;scale:1}}
+ #reel.playing .current .art .check{animation-delay:2.1s;animation-duration:1.1s}
+ #reel.playing .current .art .page{animation:distribute 5.5s var(--ease) both}
+ @keyframes distribute{0%,8%{transform:rotate(0);translate:0 7%}55%,82%{transform:rotate(calc(var(--r)*15deg));translate:0 -4%}100%{transform:rotate(calc(var(--r)*13deg));translate:0 0}}
+ #reel.playing .current .art .folio span{animation:fileAway 1.6s var(--ease) both}
+ #reel.playing .current .art .folio span:nth-child(2){animation-delay:.55s}
+ #reel.playing .current .art .folio span:nth-child(3){animation-delay:1.1s}
+ @keyframes fileAway{from{opacity:0;translate:0 -50%;rotate:9deg}30%{opacity:1}to{opacity:1;translate:0 0;rotate:0deg}}
+}
+@media(max-width:700px){
+ #confluence{height:108px}
+ #contact .echo i{width:72vw;left:-40vw}
+ #contact .echo i+i{right:-40vw}
+}
+@media(prefers-reduced-motion:reduce){
+ #confluence{height:62px;visibility:hidden}
+ #reel.solo .reelbar{display:none}
+ #proofs .award img{transform:none!important}
+}
+/* The center of the transition stays aligned with the project symbol. */
+.pTrail{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .passage{--handoff:clamp(0,calc(var(--p) * 1.72),1);--rest:calc(1 - var(--handoff));--swing:min(var(--handoff),var(--rest))}
+ .pTrail{display:block;position:absolute;left:50%;top:41%;translate:-50% -50%;width:clamp(208px,27vw,352px);aspect-ratio:1;opacity:clamp(0,calc(var(--handoff)*3),1);transform:translateY(calc(-2.5vh * var(--p)))}
+ .pTrail i{position:absolute;display:block;border:1px solid #c7d8ff55}
+ .pScene .pIconOld{opacity:clamp(0,calc(1 - var(--p)*3.8),1)}
+ .pScene .pIconNew{opacity:clamp(0,calc(var(--p)*4.6 - 1.06),1)}
+ .pWords .pWordNew{opacity:clamp(0,calc(var(--p)*4.8 - 1.26),1)}
+ .pWords .pWordOld{opacity:clamp(0,calc(1 - var(--p)*3.9),1)}
+ /* Roundtable to XR: two focal rings separate into a binocular field. */
+ [data-from="0"] .pTrail i{inset:2%;border-radius:50%;box-shadow:inset 0 0 40px #a8ddff14,0 0 0 11px #9ec7ff09;transform:translateX(calc((var(--n) * 2 - 1) * var(--handoff) * 51%)) scale(calc(.73 + var(--p)*.32))}
+ [data-from="0"] .pIconNew{transform:scale(calc(1 + var(--rest)*1.4))}
+ [data-from="0"] .pIconOld{transform:scale(calc(1 - var(--handoff))) rotate(calc(55deg * var(--handoff)))}
+ /* From the fitting mirror to a field report: a scan becomes ruled lines. */
+ [data-from="1"] .pTrail{z-index:1}
+ [data-from="1"] .pTrail i{height:1px;left:-33%;width:166%;top:calc(25% + var(--n)*16%);border:none;background:linear-gradient(90deg,transparent,#c0e6f391 12%,transparent 25% 75%,#c0e6f391 88%,transparent);transform:translateX(calc(var(--rest) * (var(--n) - 1.5) * -60%))}
+ [data-from="1"] .pTrail:after{content:"";position:absolute;left:-18%;width:136%;height:2px;top:0;background:linear-gradient(90deg,transparent,#d5ecee,transparent);box-shadow:0 5px 18px #a4c8d888;transform:translateY(calc(var(--handoff) * 150px));top:calc(var(--handoff) * (100% - 150px));opacity:calc(var(--swing)*2)}
+ [data-from="1"] .pIconNew{transform:perspective(750px) rotateY(calc(var(--rest)*105deg))}
+ /* One reviewed report branches into seven drafts. */
+ [data-from="2"] .pTrail i{inset:3% 18%;border-radius:9%;background:linear-gradient(135deg,#c1d5fc1c,#a7acda03);transform-origin:50% 93%;transform:rotate(calc((var(--n) - 3) * var(--handoff)*15deg)) translateY(calc(-10% * var(--handoff)))}
+ [data-from="2"] .pIconNew{transform:translateX(calc(var(--rest)*92%)) rotate(calc(var(--rest)*25deg))}
+ [data-from="2"] .pIconOld{transform:translateX(calc(var(--handoff)*-80%))}
+ /* The outgoing pages curl into wind contours around the house. */
+ [data-from="3"] .pTrail i{inset:-13% -48%;border-radius:65% 35% 68% 32%;border-color:#b7dae22b;transform:rotate(calc(var(--n)*20deg + var(--handoff)*94deg)) scale(calc(.7 + var(--n)*.039))}
+ [data-from="3"] .pIconOld{transform:translateX(calc(100% * var(--handoff))) rotate(calc(var(--handoff)*105deg))}
+ [data-from="3"] .pIconNew{transform:translateX(calc(-94% * var(--rest))) rotate(calc(var(--rest)*-52deg))}
+ /* The checklist drops into a tabbed archive. */
+ [data-from="4"] .pTrail i{inset:6% -6% 5%;border-radius:8%;background:linear-gradient(145deg,#c7d3f421,#bcdcea03);transform:translateY(calc(var(--rest) * (var(--n) + 1)*-30% - var(--n)*4%)) rotate(calc((var(--n) - 1) * (4deg + var(--rest)*12deg)))}
+ [data-from="4"] .pIconOld{transform:translateY(calc(85% * var(--handoff))) scale(calc(1 - var(--handoff)))}
+ [data-from="4"] .pIconNew{transform:translateY(calc(82% * var(--rest)))}
+ @media(max-width:720px){.pTrail{top:39%;width:min(55vw,250px)}}
+ @media(max-height:680px){.pTrail{top:37%;width:min(27vw,220px)}}
+}
