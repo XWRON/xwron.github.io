@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+ <title>XWRON</title>
+ <defs>
+  <linearGradient id="ice" x2=".65" y2="1"><stop stop-color="#fff"/><stop offset=".56" stop-color="#dfecf7"/><stop offset="1" stop-color="#9ca9cf"/></linearGradient>
+  <linearGradient id="slate" x1="0" x2=".7" y2="1"><stop stop-color="#c0e4e2"/><stop offset=".6" stop-color="#818db3"/><stop offset="1" stop-color="#635d80"/></linearGradient>
+ </defs>
+ <path fill="url(#ice)" fill-rule="evenodd" d="m24 2 19 10-8 4-11-5.8L13 16l-8-4z"/>
+ <path fill="url(#ice)" d="m2 15 8 4.25v10L17 33v9L2 34Z"/>
+ <path fill="url(#slate)" d="m17 42 7-3.8V22.4l-4-2.1v11.2L17 33z"/>
+ <path fill="url(#ice)" d="m46 15-8 4.25v10L31 33v9l15-8Z"/>
+ <path fill="url(#ice)" d="m31 42-7-3.8V22.4l4-2.1v11.2l3 1.5z"/>
+ <path fill="url(#ice)" d="m24 14 8 4.2-8 4.2-8-4.2Z"/>
+</svg>

@@ -83,7 +83,10 @@ function jtMeasure(i){
   const wr=world.getBoundingClientRect(),sr=story.getBoundingClientRect(),p=world.querySelector('.passage');
   return {
     top:wr.top+scroll, storyTop:sr.top+scroll, storyBottom:sr.bottom+scroll, bottom:wr.bottom+scroll,
-    stages:Array.from(story.children,sec=>sec.getBoundingClientRect().top+scroll-inset),
+    stages:Array.from(story.querySelectorAll(":scope > .stage"),sec=>sec.getBoundingClientRect().top+scroll-inset),
+    cuts:Array.from(story.querySelectorAll(':scope > .cut'),el=>({
+      el,top:el.getBoundingClientRect().top+scroll,height:el.offsetHeight
+    })),
     passage:p?p.getBoundingClientRect().top+scroll:null, passageHeight:p?p.offsetHeight:0, inset
   };
 }
@@ -112,6 +115,7 @@ function jtMount(i){
     }
   }
   world.innerHTML=jtWorldHTML(i);
+  addCuts(world.querySelector('.story'),i);
   world.dataset.mounted='true';
   J.mounted.add(i);
   setupTour(i);
@@ -200,6 +204,7 @@ function syncTour(){
   let active=wi,step=0,inPassage=false;
   if(J.mounted.has(wi)){
     const metrics=J.measurements[wi]??=jtMeasure(wi);
+    scrubCuts(metrics,scroll,view);
     const p=J.worlds[wi].querySelector('.passage');
     if(J.currentScene!==p){
       J.currentScene?.classList.remove('near');

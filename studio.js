@@ -218,7 +218,7 @@ function playScene(){
  }
 }
 // The clock runs only while the showcase is in view. A deliberate pause survives re-entry.
-const reelState={visible:false,paused:false,manual:false,remaining:5500,deadline:0}
+const reelState={visible:false,paused:false,remaining:5500,deadline:0}
 function stopReel(hold=false){
  if(autoTimer)reelState.remaining=Math.max(60,reelState.deadline-performance.now())
  clearTimeout(autoTimer);autoTimer=0
@@ -261,15 +261,40 @@ function syncReel(){
  const ratio=visible/Math.max(1,Math.min(r.height,innerHeight-top))
  if(ratio<.16){
    if(reelState.visible||autoTimer)stopReel()
-   reelState.visible=false;reelState.manual=false
+   reelState.visible=false
    return
  }
  if(ratio>=.57)reelState.visible=true
  if(document.hidden||caseBox.open||viewer.open){if(autoTimer)stopReel();return}
- if(reelState.visible&&!reelState.paused&&!reelState.manual&&!reduce.matches)startReel()
+ if(!settleTimer&&reelState.visible&&!reelState.paused&&!reduce.matches)startReel()
 }
-function browseManually(){
- reelState.manual=true;pendingSlide=null;stopReel()
+// A navigation gesture starts a new slide clock. Only the pause button changes intent.
+function chooseSlide(n){
+ const cards=$('grid').children
+ if(!cards[n])return
+ clearTimeout(settleTimer);settleTimer=0
+ pendingSlide=null
+ stopReel()
+ goToSlide(n)
+ reelState.visible=true
+ syncReel()
+}
+let settleTimer=0
+function dragReel(){
+ pendingSlide=null
+ if(autoTimer)stopReel()
+ clearTimeout(settleTimer)
+ settleTimer=setTimeout(finishDrag,180)
+}
+function finishDrag(){
+ clearTimeout(settleTimer);settleTimer=0
+ const cards=deck.children
+ if(cards.length>1){
+   const n=Math.round(deck.scrollLeft/(cards[1].offsetLeft-cards[0].offsetLeft))
+   if(cards[n]&&slide!==n)markSlide(n)
+ }
+ pendingSlide=null
+ syncReel()
 }
 
 function markSlide(n){
@@ -294,7 +319,8 @@ function goToSlide(n,smooth=true){
  markSlide(n)
 }
 function initReel(){
- stopReel();reelState.manual=false;queueReelCheck()
+ clearTimeout(settleTimer);settleTimer=0
+ stopReel();queueReelCheck()
  const cards=[...$('grid').children]
  $('reel').ariaLabel=T('精选展示','Highlights')
  $('grid').ariaLabel=T('用左右方向键切换作品','Switch projects with the left and right arrows')
@@ -318,28 +344,27 @@ $('grid').addEventListener('scroll',()=>{
  })
 },{passive:true})
 $('grid').addEventListener('scrollend',()=>{
- pendingSlide=null
- const rail=$('grid'),cards=rail.children
- if(cards.length>1){
- const index=Math.round(rail.scrollLeft/(cards[1].offsetLeft-cards[0].offsetLeft))
- if(cards[index]&&index!==slide)markSlide(index)
+ if(settleTimer)finishDrag()
+ else if(pendingSlide!==null){
+   const card=deck.children[pendingSlide]
+   if(card&&Math.abs(deck.scrollLeft-(card.offsetLeft-deck.firstElementChild.offsetLeft))<3)pendingSlide=null
  }
 })
 $('reel').addEventListener('keydown',e=>{
  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
- e.preventDefault();browseManually()
+ e.preventDefault()
  if(e.target.closest('.card'))$('grid').focus({preventScroll:true})
- goToSlide(({Home:0,End:$('grid').children.length-1,ArrowLeft:slide-1,ArrowRight:slide+1})[e.key])
+ chooseSlide(({Home:0,End:$('grid').children.length-1,ArrowLeft:slide-1,ArrowRight:slide+1})[e.key])
 })
-$('prevSlide').onclick=()=>{browseManually();goToSlide(slide-1)}
-$('nextSlide').onclick=()=>{browseManually();goToSlide(slide+1)}
+$('prevSlide').onclick=()=>chooseSlide(slide-1)
+$('nextSlide').onclick=()=>chooseSlide(slide+1)
 $('pages').onclick=e=>{
  let n=[...$('pages').children].indexOf(e.target.closest('button'))
- if(n>=0){browseManually();goToSlide(n)}
+ if(n>=0)chooseSlide(n)
 }
 $('autoSlide').onclick=()=>{
  if(autoTimer){reelState.paused=true;stopReel(true);return}
- reelState.visible=true;reelState.paused=false;reelState.manual=false;startReel()
+ reelState.visible=true;reelState.paused=false;startReel()
 }
 // Vertical scrolling through a slide must not count as scrubbing through slides.
 const deck=$('grid')
@@ -348,12 +373,12 @@ deck.addEventListener('pointerdown',e=>{dragOrigin={x:e.clientX,y:e.clientY}},{p
 deck.addEventListener('pointermove',e=>{
  if(!dragOrigin)return
  const dx=Math.abs(e.clientX-dragOrigin.x),dy=Math.abs(e.clientY-dragOrigin.y)
- if(dx>9&&dx>dy){browseManually();dragOrigin=null}
+ if(dx>9&&dx>dy){dragReel();dragOrigin=null}
 },{passive:true})
 for(const type of ['pointerup','pointercancel','pointerleave'])deck.addEventListener(type,()=>dragOrigin=null)
-deck.addEventListener('wheel',e=>{if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))browseManually()},{passive:true})
-deck.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))browseManually()})
-deck.addEventListener('scroll',()=>{if(pendingSlide===null&&autoTimer&&Math.abs(deck.scrollLeft-(deck.children[slide].offsetLeft-deck.firstElementChild.offsetLeft))>10)browseManually()},{passive:true})
+deck.addEventListener('wheel',e=>{if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))dragReel()},{passive:true})
+
+deck.addEventListener('scroll',()=>{if(pendingSlide===null&&(autoTimer||settleTimer)&&Math.abs(deck.scrollLeft-(deck.children[slide].offsetLeft-deck.firstElementChild.offsetLeft))>10)dragReel()},{passive:true})
 let reelCheck=0
 function queueReelCheck(){
  if(!reelCheck)reelCheck=requestAnimationFrame(()=>{reelCheck=0;syncReel()})

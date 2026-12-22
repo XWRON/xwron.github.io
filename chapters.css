@@ -1,0 +1,88 @@
+/* Six folded facets, a hollow centre and the same cool metal as the hero. */
+.brand .signature{display:block;flex:none;width:32px;height:32px;transition:transform .5s var(--ease)}
+.brand:hover .signature{transform:translateY(-2px)}
+@media(max-width:700px){.brand .signature{width:27px;height:27px}}
+
+.cut{--t:.5;--a:clamp(0,calc((.45 - var(--t))*3.3),1);--b:clamp(0,calc((var(--t) - .6)*3),1);--light:color-mix(in srgb,var(--tone) 46%,#e9efff);height:clamp(370px,57svh,590px);position:relative;isolation:isolate;overflow:clip;display:grid;place-items:center;contain:layout paint;background:#08090d;color:#eef1f7}
+.cut:before,.cut:after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.cut:before{inset:-5%;background:radial-gradient(ellipse 55% 63% at 50% 54%,color-mix(in srgb,var(--tone) 21%,transparent),transparent);transform:translateX(calc((var(--t) - .5)*23%)) scale(calc(1 - var(--a)*.25 - var(--b)*.18))}
+.cut:after{inset:0;background:linear-gradient(var(--bg),transparent 17% 82%,var(--bg))}
+.cut3:after{background:linear-gradient(var(--bg),transparent 17% 78%,var(--soft))}
+.cut4:after{background:linear-gradient(var(--soft),transparent 17% 78%,var(--bg))}
+.cutInner{width:min(100%,1080px);padding-inline:clamp(22px,8vw,122px);display:grid;gap:clamp(30px,5vh,60px);justify-items:center;opacity:calc(1 - .78 * var(--a) - .7 * var(--b))}
+.cutRoute{display:flex;align-items:center;gap:17px;color:#aeb2c1;letter-spacing:.08em;font-size:clamp(11px,1vw,14px);font-weight:520}
+.cutRoute span:last-child{color:#f7f9ff}
+.cutRoute i{display:block;position:relative;height:1px;width:clamp(55px,10vw,140px);background:#ffffff24}
+.cutRoute i:before{content:"";position:absolute;inset:0;transform-origin:left;transform:scaleX(clamp(0,calc(var(--t)*1.9 - .35),1));background:linear-gradient(90deg,var(--tone),white)}
+.cutRoute i:after{content:"";position:absolute;left:-3px;top:-3px;height:7px;width:7px;background:white;border-radius:50%;box-shadow:0 0 15px 3px var(--tone);left:clamp(0%,calc((var(--t)*1.9 - .35)*100%),100%)}
+.cut button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+.cut button:focus-visible{outline:2px solid #d5e5ff;outline-offset:6px}
+.cut button:hover{color:white}
+.cutQuestion{display:flex;align-items:center;justify-content:center;gap:clamp(46px,8vw,110px);width:100%}
+.cutQuestion strong{max-width:11em;font-size:clamp(32px,3.9vw,58px);line-height:1.16;letter-spacing:-.047em;text-wrap:balance;transform:translateX(calc(var(--a)*38% - var(--b)*17%))}
+.cutModel{position:relative;width:clamp(140px,14vw,205px);flex:none;aspect-ratio:1;perspective:840px}
+.cutModel i{position:absolute;inset:0;display:grid;place-items:center;border-radius:24%;background:linear-gradient(139deg,#343f50,#0c0d13 43%,#232336 68%,#19282e);border:1px solid #bddafa47;box-shadow:inset 1px 1px 2px #fff3,-15px 12px 26px #05070b77;transform:translateX(calc((var(--n) - 1)*(22% + var(--b)*36% - var(--a)*20%) - var(--a)*47%)) rotateY(calc(-32deg + var(--a)*30deg - var(--b)*39deg)) rotateX(11deg) rotate(-9deg)}
+.cutModel svg{width:55%;height:55%;stroke-width:1.2;stroke:var(--light)}
+.cutNetwork{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;gap:8px}
+.cutNetwork:before{content:"";position:absolute;top:44px;left:12%;right:12%;height:1px;background:linear-gradient(90deg,var(--tone),#ecf4ff,var(--tone));transform-origin:left;transform:scaleX(clamp(0,calc(var(--t)*3 - .35),1))}
+.cutNetwork button{--lag:clamp(0,calc((.3 + var(--n)*.055 - var(--t))*4),1);display:grid;justify-items:center;gap:23px;align-content:start;transform:perspective(800px) translate3d(calc(var(--lag)*100px - var(--b)*140px),calc(var(--lag)*22px),calc(var(--lag)*-210px)) rotateY(calc(var(--lag)*-48deg));opacity:calc(1 - var(--lag)*.74)}
+.cutNetwork i,.cutLaunch button i{width:88px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:1px solid #b6ccee5e;background:radial-gradient(ellipse at 35% 10%,#303947,#11121c 69%);font:520 24px/1 Arial;letter-spacing:-.04em;box-shadow:inset 0 0 22px #c5e5ff0b,0 9px 40px #070912aa;transition:scale .35s var(--ease),border-color .35s}
+.cutNetwork b{font-size:clamp(15px,1.6vw,23px);font-weight:560;line-height:1.25;letter-spacing:-.035em}
+.cutNetwork button:is(:hover,:focus-visible) i,.cutLaunch button:is(:hover,:focus-visible) i{scale:1.12;border-color:white;box-shadow:0 0 34px #b5c6ff33}
+.cutSources{display:grid;gap:10px;width:min(100%,710px);min-width:0;perspective:1050px}
+.cutSources button{--side:calc(var(--n) - 1);display:grid;text-align:left;min-width:0;gap:6px;padding:13px 22px;border-radius:16px;border:1px solid #bacfff29;background:linear-gradient(100deg,#171b25ef,#101118ef);transform:translateX(calc(var(--a)*var(--side)*52% + var(--b)*var(--side)*-28%)) translateZ(calc(var(--a)*-110px)) rotateY(calc(var(--side)*var(--a)*40deg));transition:border-color .3s,background .3s}
+.cutSources button:hover{border-color:#bacfff80;background:#1c202b}
+.cutSources span{display:flex;gap:16px;align-items:center;font-size:16px;font-weight:550}
+.cutSources em,.cutSources b{font:14px/1 monospace;color:var(--light)}
+.cutSources b{margin-left:auto}
+.cutSources button{grid-template-columns:minmax(0,1fr)}
+.cutInner{grid-template-columns:minmax(0,1fr)}
+.cutSources code{color:var(--light);font:13px/1.4 Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:pre}
+.cutLaunch{width:100%;position:relative}
+.cutPair{position:absolute;inset:0 0 auto;height:105px;display:flex;align-items:center;justify-content:space-evenly;gap:135px}
+.cutPair b{position:relative;display:grid;place-items:center;min-width:22%;padding:15px 0;color:var(--light);font-size:clamp(20px,2.65vw,39px);font-weight:560;letter-spacing:-.025em;border-block:1px solid #d8dfff26;transform:translateX(calc(var(--a)*-67% + var(--b)*42%))}
+.cutPair b+b{transform:translateX(calc(var(--a)*67% - var(--b)*42%))}
+[data-project="2"] .cutPair b+b{transform:translateY(calc(var(--a)*110% - var(--b)*68%));color:#d4b9ae}
+[data-project="3"] .cutPair b{border:1px solid #becde53d;border-radius:14px;background:#1f2432;box-shadow:0 6px #111520,0 7px #acbfdf55,0 13px #111520,0 14px #acbfdf33;rotate:calc(-11deg * var(--a))}
+[data-project="4"] .cutPair b{border-radius:50%;min-width:0;width:100px;height:100px;border:1px dashed #adbedb66;rotate:calc(var(--a)*62deg - var(--b)*62deg)}
+[data-project="5"] .cutPair b+b{border:2px solid #d9c5cd66;color:#d9c5cd;border-radius:6px;transform:rotate(-9deg) scale(calc(1 + var(--a)*.6));opacity:calc(1 - var(--a))}
+.cutWaves{height:122px;position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;top:-8px;mask-image:linear-gradient(90deg,transparent,#000 16%,#000 37%,transparent 46%,transparent 54%,#000 63%,#000 84%,transparent)}
+.cutWaves i{height:var(--amp);width:clamp(2px,.38vw,5px);border-radius:6px;background:linear-gradient(var(--tone),#c8d3eb,var(--tone));transform:scaleY(calc(.1 + .9 * clamp(0,calc(var(--t)*4 - var(--n)*.05),1) - .7*var(--b)))}
+.cutLaunch button{display:grid;justify-items:center;gap:25px;position:relative;width:100%;transform:perspective(760px) translateZ(calc(var(--a)*-310px + var(--b)*110px))}
+.cutLaunch button i{width:105px}
+.cutLaunch button svg{width:44%;height:44%;fill:var(--light);stroke:none}
+.cutLaunch button span,.cutSeal strong{font-size:clamp(21px,2.6vw,38px);font-weight:590;letter-spacing:-.04em;text-wrap:balance;line-height:1.2}
+.cutSeal{display:grid;justify-items:center;gap:clamp(29px,5vh,58px);text-align:center;max-width:740px}
+.cutSeal>div{position:relative;width:clamp(112px,15vh,145px);aspect-ratio:1;display:grid;place-items:center}
+.cutSeal i{position:absolute;inset:0;border-radius:50%;border:1px solid var(--light);opacity:.5;box-shadow:0 0 32px #adb4ea1c,inset 0 0 30px #c5ccec14;transform:scale(calc(1 + var(--a)*2 + var(--b)*.6))}
+.cutSeal i:nth-child(2){inset:-9%;opacity:.23;transform:scale(calc(1 + var(--a)*3 + var(--b)*1.3))}
+.cutSeal i:nth-child(3){inset:-20%;opacity:.1;transform:scale(calc(1 + var(--a)*4 + var(--b)*2))}
+.cutSeal svg{width:55%;height:55%;stroke-width:1.25;transform:rotateY(calc(var(--a)*120deg)) scale(calc(1 - var(--a)*.58))}
+.cutSeal strong{transform:translateY(calc(var(--a)*42px - var(--b)*24px))}
+@media(min-width:1100px){.cutInner{width:min(100%,1180px);padding-inline:var(--rail-space)}}
+@media(max-width:700px){
+ .cut{height:clamp(375px,52svh,490px)}
+ .cutInner{gap:36px;padding-inline:20px;grid-template-columns:minmax(0,1fr)}
+ .cutQuestion{flex-direction:column;gap:28px;text-align:center}
+ .cutModel{width:108px}.cutQuestion strong{font-size:clamp(24px,6.6vw,33px);max-width:13em}
+ .cutNetwork i{width:clamp(47px,13vw,68px);font-size:17px}
+ .cutNetwork:before{top:clamp(23px,6.5vw,34px)}
+ .cutNetwork b{font-size:13px;overflow-wrap:anywhere}
+ .cutNetwork{gap:5px}.cutSources button{padding:11px 14px}
+ .cutSources span{font-size:14px}.cutSources code{font-size:11px}
+ .cutLaunch button i{width:84px}.cutWaves{height:100px}
+ .cutPair{height:84px;gap:98px}.cutPair b{font-size:clamp(12px,3.65vw,18px);min-width:26%}
+ [data-project="4"] .cutPair b{width:64px;height:64px}
+ .cutRoute{gap:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #case .opening>:last-child,#case .reasoning .storyText,#case .flow .storyWidth,#case .implementation .storyWidth,#case .lab .storyWidth,#case .results .storyText{
+   opacity:calc(1 - var(--away,0)*.5 - var(--into,0)*.42);
+   transform-origin:50% 25%;transform:perspective(1400px) translateZ(calc(var(--away,0)*-148px - var(--into,0)*100px)) rotateX(calc(var(--away,0)*6deg))}
+ #case .reasoning .storyText>div:last-child{translate:calc(var(--into,0)*11%) 0}
+ #case .flowframe{translate:calc(var(--into,0)*-10%) 0}
+ #case .editor{translate:calc(var(--into,0)*10%) 0}
+ #case .experiment{rotate:calc(var(--into,0)*-2deg)}
+}
+@media(prefers-reduced-motion:reduce){.cut{height:auto;min-height:0;padding:54px 0;--t:.5!important}}
+#case .stage[tabindex="-1"]:focus{outline:none}
