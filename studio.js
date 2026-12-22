@@ -79,7 +79,7 @@ function chapter(p,i){
  <div class="skiprow">${[1,3,5].map(j=>`<a href="#project-${p.id}/${routes[j]}">${labels()[j]} ↓</a>`).join('')}</div></div>${exhibit(i)}</section>
  <section class="stage reasoning"><div class="storyText"><div class="stickyCopy">${kicker(1)}<h3>${idea[0]}</h3></div><div><p>${d.problem}</p><p>${idea[1]}</p></div></div></section>
  <section class="stage flow"><div class="storyWidth">${kicker(2)}<h3>${z[0]}</h3><div class="flowframe"><div class="flowpick">${z[4].map((v,n)=>`<button data-flow="${n}" aria-pressed="${!n}"><span>0${n+1}</span>${v}</button>`).join('')}</div>
- <div class="flowdesc"><div class="signal" aria-hidden="true"><b></b><b></b><b></b><b></b></div><div id="path${i}" aria-live="polite"></div><button class="stepForward" aria-label="${T('下一步','Next step')}" data-forward>→</button></div></div></div></section>
+ <div class="flowdesc"><div class="signal">${flowArt(i)}</div><div id="path${i}" aria-live="polite"></div><button class="stepForward" aria-label="${T('下一步','Next step')}" data-forward>→</button></div></div></div></section>
  <section class="stage implementation"><div class="storyWidth">${kicker(3)}<h3>${z[1]}</h3><div class="editor"><div class="tabs">${switches(z[6],'snippet')}</div><div class="explain" id="info${i}" aria-live="polite"></div><div id="code${i}" class="codepane"></div><p class="credit">${z[3]} · ${T('高亮行对应上方讲解','Highlighted lines match the note above')}</p></div>
  ${i===0||i===2?`<details class="archive"><summary>${i===0?T('继续阅读开源实现，试运行讨论策略','Explore the public code and try the routing function'):T('查看输出结构与内部复核字段','Explore the schema and review fields')}</summary>${engineering(i)}</details>`:''}</div></section>
  <section class="stage lab"><div class="storyWidth">${kicker(4)}<h3>${z[2]}</h3>${lab(i)}</div></section>
@@ -100,7 +100,8 @@ function flow(i,n){
  chooseOption(i,'flow',n)
  const z=details()[i],el=$('path'+i)
  el.innerHTML=`<b>${z[4][n]}</b><p>${z[5][n]}</p>`
- el.parentElement.style.setProperty('--step',n)
+ el.parentElement.querySelectorAll('.flowNode').forEach((node,k)=>node.classList.toggle('lit',k===n))
+ if(!reduce.matches)el.parentElement.querySelector('.signal').animate([{opacity:.76},{opacity:1}],{duration:280})
  el.dataset.n=n
 }
 function tourSuffix(i,j){
@@ -110,11 +111,12 @@ function tourSuffix(i,j){
 }
 function viewCode(i,n){
  $('code'+i).dataset.tab=n
+ $('code'+i).classList.remove('expanded')
  chooseOption(i,'snippet',n)
  const x=extracts[i][n]
  $('info'+i).textContent=details()[i][7][n]
  const off=Math.min(...x.lines.filter(l=>l.trim()).map(l=>l.search(/\S/)))
- $('code'+i).innerHTML=`<div class="filename"><b>${safeCode(x.file)}</b><span>L${x.a}–${x.a+x.lines.length-1}</span></div><pre tabindex="0" aria-label="${safeCode(x.fn)}"><code>${x.lines.map((s,k)=>`<span class="line ${k+x.a>=x.lo&&k+x.a<=x.hi?'targetline':''}"><i>${x.a+k}</i><span>${safeCode(s.slice(off)).replace(/("[^"]*"|'[^']*')/g,'<b>$1</b>')}</span></span>`).join('')}</code></pre>`
+ $('code'+i).innerHTML=`<div class="filename"><b>${safeCode(x.file)}</b><span>L${x.a}–${x.a+x.lines.length-1}</span><button type="button" class="expandCode" aria-expanded="false">${T('展开片段','Expand')}</button></div><pre tabindex="0" aria-label="${safeCode(x.fn)}"><code>${x.lines.map((s,k)=>`<span class="line ${k+x.a>=x.lo&&k+x.a<=x.hi?'targetline':''}"><i>${x.a+k}</i><span>${safeCode(s.slice(off)).replace(/("[^"]*"|'[^']*')/g,'<b>$1</b>')}</span></span>`).join('')}</code></pre>`
  if(caseBox.open)focusLine($('code'+i))
 }
 const choices=()=>[
@@ -161,7 +163,7 @@ function calculate(i,n){
  }
  const el=$('result'+i)
  el.classList.toggle('bad',bad)
- el.innerHTML=`<div class="cellrow">${cells.map(c=>`<span>${c}</span>`).join('')}</div><div><strong>${metric}</strong><p>${text}</p></div>`
+ el.innerHTML=`<div class="labgraphic">${labGraphic(i,n)}<div class="cellrow">${cells.map(c=>`<span>${c}</span>`).join('')}</div></div><div><strong>${metric}</strong><p>${text}</p></div>`
 }
 function resetLab(i){
  const slider=$('body').children[i].querySelector('input[type=range]')
@@ -175,6 +177,11 @@ function setupStudio(){
 $('body').addEventListener('click',e=>{
  let b=e.target.closest('button');if(!b)return
  let i=Number(b.closest('.story').dataset.project),d=b.dataset
+ if(b.classList.contains('expandCode')){
+ const on=b.closest('.codepane').classList.toggle('expanded')
+ b.setAttribute('aria-expanded',on);b.textContent=on?T('收起片段','Collapse'):T('展开片段','Expand')
+ if(!on)focusLine(b.closest('.codepane'));syncTour()
+ }
  if('flow'in d)flow(i,Number(d.flow))
  if('forward'in d)flow(i,(Number($('path'+i).dataset.n)+1)%4)
  if('snippet'in d){viewCode(i,Number(d.snippet));syncTour()}
@@ -184,4 +191,162 @@ $('body').addEventListener('click',e=>{
 $('body').addEventListener('input',e=>{
  if(e.target.type==='range')calculate(Number(e.target.closest('.story').dataset.project),Number(e.target.value))
 })
+// Native scroll snapping keeps touch and trackpad movement under the visitor's control.
+let pendingSlide=null,slide=0,autoTimer=0,reelFrame=0,proofIndex=0,screenMode=false
+const playIcon=()=>svg('M7 4L20 12L7 20Z')
+const pauseIcon=()=>svg('M8 5V19M16 5V19')
+function motionLabel(){
+ const b=$('pauseHero')
+ b.hidden=reduce.matches
+ b.ariaLabel=motionStopped?T('播放首页动画','Play animation'):T('暂停首页动画','Pause animation')
+ b.innerHTML=motionStopped?playIcon():pauseIcon()
+}
+$('pauseHero').onclick=()=>{
+ motionStopped=!motionStopped
+ motionLabel()
+ if(!motionStopped)wake()
+}
+function autoLabel(){
+ const b=$('autoSlide')
+ b.ariaLabel=autoTimer?T('暂停轮播','Pause slideshow'):T('播放轮播','Play slideshow')
+ b.innerHTML=autoTimer?pauseIcon():playIcon()
+}
+function stopReel(){
+ clearInterval(autoTimer);autoTimer=0
+ $('reel').classList.remove('playing')
+ autoLabel()
+}
+function markSlide(n){
+ slide=n
+ const cards=[...$('grid').children]
+ cards.forEach((card,k)=>{
+  card.classList.toggle('current',n===k)
+  card.querySelectorAll('button,a').forEach(link=>link.tabIndex=n===k?0:-1)
+  $('pages').children[k]?.setAttribute('aria-pressed',n===k)
+ })
+ $('prevSlide').disabled=n===0
+ $('nextSlide').disabled=n===cards.length-1
+ $('announcer').textContent=(n+1)+' / '+cards.length+' · '+cards[n].querySelector('h3').textContent
+}
+function goToSlide(n,smooth=true){
+ const rail=$('grid'),card=rail.children[n]
+ if(!card)return
+ const left=card.offsetLeft-rail.children[0].offsetLeft
+ pendingSlide=smooth&&!reduce.matches?n:null
+ rail.scrollTo({left,behavior:smooth&&!reduce.matches?'smooth':'instant'})
+ markSlide(n)
+}
+function initReel(){
+ stopReel()
+ const cards=[...$('grid').children]
+ $('reel').ariaLabel=T('精选展示','Highlights')
+ $('grid').ariaLabel=T('用左右方向键切换作品','Switch projects with the left and right arrows')
+ $('prevSlide').ariaLabel=T('上一个作品','Previous work')
+ $('nextSlide').ariaLabel=T('下一个作品','Next work')
+ $('prevProof').ariaLabel=T('上一张','Previous image')
+ $('nextProof').ariaLabel=T('下一张','Next image')
+ $('pages').innerHTML=cards.map((c,n)=>`<button aria-label="${n+1} · ${c.querySelector('h3').textContent}"><i></i></button>`).join('')
+ $('reel').classList.toggle('solo',cards.length===1)
+ goToSlide(Math.min(slide,cards.length-1),false)
+}
+$('grid').addEventListener('scroll',()=>{
+ if(reelFrame)return
+ reelFrame=requestAnimationFrame(()=>{
+  reelFrame=0
+  const rail=$('grid'),cards=rail.children
+  if(cards.length<2)return
+  let n=Math.round(rail.scrollLeft/(cards[1].offsetLeft-cards[0].offsetLeft))
+  n=Math.max(0,Math.min(n,cards.length-1))
+  if(pendingSlide===null&&n!==slide)markSlide(n)
+ })
+},{passive:true})
+$('grid').addEventListener('scrollend',()=>{
+ pendingSlide=null
+ const rail=$('grid'),cards=rail.children
+ if(cards.length>1){
+ const index=Math.round(rail.scrollLeft/(cards[1].offsetLeft-cards[0].offsetLeft))
+ if(cards[index]&&index!==slide)markSlide(index)
+ }
+})
+$('reel').addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+ e.preventDefault();stopReel()
+ if(e.target.closest('.card'))$('grid').focus({preventScroll:true})
+ goToSlide(({Home:0,End:$('grid').children.length-1,ArrowLeft:slide-1,ArrowRight:slide+1})[e.key])
+})
+$('prevSlide').onclick=()=>{stopReel();goToSlide(slide-1)}
+$('nextSlide').onclick=()=>{stopReel();goToSlide(slide+1)}
+$('pages').onclick=e=>{
+ let n=[...$('pages').children].indexOf(e.target.closest('button'))
+ if(n>=0){stopReel();goToSlide(n)}
+}
+$('autoSlide').onclick=()=>{
+ if(autoTimer){stopReel();return}
+ autoTimer=setInterval(()=>{const next=(slide+1)%$('grid').children.length;goToSlide(next,next!==0)},5500)
+ $('reel').classList.add('playing');autoLabel()
+}
+for(const ev of ['pointerdown','wheel','focusin'])$('grid').addEventListener(ev,()=>{pendingSlide=null;if(autoTimer)stopReel()},{passive:true})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReel()})
+if('IntersectionObserver'in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)stopReel()}).observe($('reel'))
+addEventListener('resize',()=>{if($('grid').children.length)goToSlide(slide,false)})
+function openProof(screen,n){
+ stopReel();screenMode=screen;proofIndex=(n+3)%3
+ const k=proofIndex
+ const name=screen?T(['工作台','Manual Web','会议总结'],['Workspace','Manual Web','Summary'])[k]:nameOf(k)
+ $('proofTitle').textContent=name+'  ·  '+(k+1)+' / 3'
+ $('doc').alt=name
+ $('doc').src=screen?['home.png','manual-web.png','summary.png'][k]:docs[k][0]+'.webp'
+ $('scan').classList.remove('zoom');$('zoom').textContent='＋'
+ viewer.setAttribute('aria-labelledby','proofTitle')
+ if(!viewer.open)viewer.showModal()
+ $('scan').scrollTo(0,0);root.classList.add('pageclip')
+ if(!reduce.matches)$('doc').animate([{opacity:.3,scale:'.985'},{opacity:1,scale:1}],{duration:300})
+}
+$('prevProof').onclick=()=>openProof(screenMode,proofIndex-1)
+$('nextProof').onclick=()=>openProof(screenMode,proofIndex+1)
+viewer.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key)||$('scan').classList.contains('zoom'))return
+ e.preventDefault();openProof(screenMode,proofIndex+(e.key==='ArrowLeft'?-1:1))
+})
+let startPoint
+$('scan').addEventListener('touchstart',e=>{startPoint=e.touches.length===1?e.touches[0]:null},{passive:true})
+$('scan').addEventListener('touchend',e=>{
+ if(!startPoint||$('scan').classList.contains('zoom'))return
+ let dx=e.changedTouches[0].clientX-startPoint.clientX,dy=e.changedTouches[0].clientY-startPoint.clientY
+ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)openProof(screenMode,proofIndex+Math.sign(-dx))
+ startPoint=null
+},{passive:true})
+function flowArt(i){
+ const paths={
+ users:'M12 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8M4 21v-2q0-4 8-4t8 4v2',
+ bubble:'M3 4h18v13H9l-5 4v-4H3zM8 9h8M8 13h4',
+ db:'M4 6c0-5 16-5 16 0s-16 5-16 0v12c0 5 16 5 16 0V6M4 12c0 5 16 5 16 0',
+ check:'M21 12a9 9 0 1 1-9-9q3 0 5 1M8 11l4 4 9-10',
+ camera:'M3 6h4l2-3h6l2 3h4v14H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ pixels:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ shirt:'M8 3Q12 9 16 3L22 7L19 12L17 11V21H7V11L5 12L2 7Z',
+ doc:'M5 2h9l5 5v15H5zM9 11h6M9 15h6M9 19h3',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
+ shield:'M12 3l8 3v6q0 6-8 10-8-4-8-10V6zM9 12l2 2 4-4',
+ folder:'M2 5h8l3 3h9v12H2zM2 10h20',
+ eye:'M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'
+ }
+ const icons=['users bubble db check','camera pixels shirt eye','db doc shield users','doc pixels shield check','bubble clock check doc','folder doc shield check'][i].split(' ')
+ return icons.map((name,j)=>`<button class="flowNode" data-flow="${j}" aria-label="${details()[i][4][j]}">${svg(paths[name])}</button>`).join('')
+}
+function labGraphic(i,n){
+ if(i===1)return `<div class="timing" aria-hidden="true"><i></i><b style="width:${n/9.8}%"></b></div>`
+ if(i===4)return `<svg class="windgraph" viewBox="0 0 300 82" aria-hidden="true"><path d="M0 74H300M100 10V74" stroke="currentColor" stroke-dasharray="3 5" opacity=".35" fill="none"/><path d="M0 10 Q150 74 300 74" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="${n*50}" cy="${74-64*(1-n/6)**2}" r="6" fill="currentColor"/></svg>`
+ return ''
+}
 
+function revealProject(origin){
+ const r=origin.getBoundingClientRect()
+ const cx=Math.max(0,Math.min(innerWidth,r.left+r.width/2))
+ const cy=Math.max(0,Math.min(innerHeight,r.top+r.height/2))
+ const w=Math.min(innerWidth*.47,Math.max(120,r.width/2))
+ const h=Math.min(innerHeight*.43,Math.max(80,r.height/2))
+ const clip=[cy-h,innerWidth-cx-w,innerHeight-cy-h,cx-w].map(v=>Math.max(0,v)+'px').join(' ')
+ caseBox.animate([{clipPath:'inset('+clip+' round 28px)'},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],
+  {duration:470,easing:'cubic-bezier(.22,.72,.18,1)'})
+}
