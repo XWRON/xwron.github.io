@@ -1,0 +1,187 @@
+function artwork(i){
+ const folder=i===5
+ return `<div class="art newArt" aria-hidden="true">${folder?`<div class="folio"><span></span><span></span><span></span><div>✓</div></div>`:`<div class="weather"><div class="orbit"></div><div class="paper"><small>09 / 09</small><b>${T('我的清单','My list')}</b><i></i><i></i><i></i></div></div>`}</div>`
+}
+function preview(i){
+ return `<div class="visual ${projects[i].id}">${artwork(i)}<div><small>${i===4?'HACK4GOOD　/　WEB':'UGREEN　/　NAS'}</small><strong>${i===4?T('这间屋子，需要准备什么？','What fits this room?'):T('文件去哪，由你确认。','You decide what moves.')}</strong><a class="btn" href="#project-${projects[i].id}/lab">${i===4?T('试试时间轴','Try the timeline'):T('模拟一次审批','Simulate approval')}</a></div></div>`
+}
+const details=()=>[
+ [
+ T('中断之后，先检查历史。','Check history after a disconnect.'),
+ T('写入恢复了，会议就完整了吗？','Is a successful write enough?'),
+ T('模拟一次数据库故障。','Simulate a storage failure.'),
+ T('自用分支 · 事件恢复与总结','Local branch · Recovery and summaries'),
+ T(['独立首轮','交叉讨论','事件存储','恢复检验'],['First pass','Discussion','Storage','Recovery']),
+ T(['每个模型只收到同一个问题，保留独立判断。','发言进入共享上下文。主持人可以指定一个模型继续追问。','通过 SSE 传递增量事件，把快照、轮次和费用写进 SQLite。','重放事件，核对缺号与最终位置。健康状态写入成功后，再通知界面。'],['Each model starts with only the question.','Turns become shared context. The host may target one participant.','SSE delivers changes. SQLite stores snapshots, turns and cost.','Replay events and compare sequence numbers. Commit the health state before notifying clients.']),
+ T(['查找缺口','提交恢复','复用总结'],['Find gaps','Commit health','Reuse summary']),
+ T(['用序号集合找出漏写事件，再检查重放结果是否追上当前会议。','只有健康状态写回成功，才能结束降级。第二次写入失败时，内存也退回降级。','检查会议结算状态。若上次已经生成总结，直接返回原结果，避免再次计费。'],['Look for missing sequence numbers and compare the replay position to the meeting.','If the health write fails, roll memory back to the degraded state.','Check settlement first. Return an existing summary before spending more budget.']),
+ '53 / 53',T('9 份本地历史回归报告 · v1.1.1','Across nine archived v1.1.1 test reports')],
+ [
+ T('从相机到头显，一帧的旅程。','Follow a frame to the headset.'),
+ T('发出换装请求，画面何时变化？','When does the outfit change?'),
+ T('分开看两段等待。','Separate two kinds of delay.'),
+ T('关联工程 Xmax · 团队 C# 节选，未核对比赛现场构建版本','Related Xmax C# project · Event build not verified'),
+ T(['镜面采集','像素处理','更新服装','画面回传'],['Capture','Pixels','Outfit','Return']),
+ T(['在编辑器使用网络摄像头，在 Quest 3 上改用透视相机。','按目标尺寸居中裁切、处理行序，再带上微秒时间戳推送 RGBA 帧。','从服装目录取提示词和图片地址，在现有会话中更新第三方 Xmax 生成条件。','通过 RTC 接收视频。Unity 展示返图，诊断模块对亮度网格采样。动作也会改变亮度，画面变化只是一条线索。'],['Use a webcam in the editor and a passthrough camera on Quest 3.','Crop to the center, orient the rows and timestamp the RGBA frame.','Pass the catalog prompt and image URL to the existing third-party Xmax session.','Unity displays RTC video. Sampling brightness helps diagnose changes, but movement can also trigger a difference.']),
+ T(['裁切与翻转','推送视频帧','切换上装'],['Crop and flip','Send frame','Change outfit']),
+ T(['尺寸相同直接复制。发生裁切时复用缓冲区，靠行偏移处理上下翻转。','把画面、宽高和采集时刻一起推到视频流里。物理镜面校正由开关控制。','记录切换前的画面特征，再异步更新生成条件。调用结束时，下一帧仍可能是旧衣服。'],['Copy directly at equal size. Reuse the buffer and change row offsets for flips.','Send pixels, dimensions and capture time together. Mirror correction is optional.','Keep a visual signature before changing the generation context. The next frame may still show the old outfit.']),
+ 'Quest 3',T('P1 真机链路验证 · P2 匹配策略仍在实验','P1 on device · P2 matching remains experimental')],
+ [
+ T('一条反馈，分两条路径。','Two paths for one report.'),
+ T('图片上的一句话也要对得上。','Even the image copy must match.'),
+ T('试着改动一处事实。','Change a single detail.'),
+ T('V3.2 迭代 · 独立 Python 校验器','V3.2 iteration · Standalone Python validator'),
+ T(['关联记录','结构输出','分区校验','人工审核'],['Match','Structure','Validate','Review']),
+ T(['V3.4.1 规范用记录 ID 同时限定关系人和项目，防止同一人多个项目混在一起。','V3.2 实测出现漏写字段。后续方案改为一次返回结构化结果，避免再让模型解析一遍。','分别处理对外文案、渲染分节和仅供内部核查的来源。','缺失信息留待核实。审核通过后才可对外发送。新规范仍需在实际部署中复测。'],['The V3.4.1 spec binds both contact and project IDs to avoid mixing records.','V3.2 missed fields. The revised specification requests a single structured response.','Separate public copy, rendering sections and internal source notes.','Keep uncertainty visible until review. Deployment of the revised specification still needs verification.']),
+ T(['逐字比对','暂停渲染','隐私范围'],['Compare','Pause','Privacy']),
+ T(['分节键不能重复。图片正文与外发文案逐字比对，避免排版时改变事实。','进入暂停状态后，渲染开关必须关闭，分节清空，内部记录必须说明原因。','先枚举会被外部看到的字段，再逐项检查。保护范围包括图片替代文本。'],['Reject duplicate sections and differences between public and image copy.','A pause requires empty image sections and an internal reason.','Enumerate externally visible fields, including image alt text, for checking.']),
+ 'G55',T('WowLand 最佳方案奖 · 团队','WowLand Best Solution · Team')],
+ [
+ T('同一个事实，七种表达。','One source, seven formats.'),
+ T('生成完成，能发了吗？','Ready to read or ready to post?'),
+ T('让一份草稿走过审核。','Check a draft before release.'),
+ T('任务 2 · 团队成员编写的 Python 管线','Task 2 · Pipeline written by a teammate'),
+ T(['官网原稿','平台适配','风险标记','人工决定'],['Source','Adapt','Check','Review']),
+ T(['官网原稿是事实依据，改写时保留原文的授权范围。','公众号、微博、小红书、抖音、X、TikTok 和 Instagram 分别生成长文、短帖或分镜等草稿。','合并嵌套字段后检查疗效表述、免责声明、隐私和新增主张。规则只能筛出部分风险。','脚本写入本地草稿。人工核对事实与授权后决定是否发送，未将七个平台描述为自动接入。'],['Preserve facts and permissions from the web article.','Draft for WeChat, Weibo, Xiaohongshu, Douyin, X, TikTok and Instagram.','Flatten fields and flag claims, missing disclaimers and privacy risks. Rules have limited coverage.','The script writes drafts locally. A human checks facts and permissions before publishing.']),
+ T(['合并字段','检查四项','规则回退'],['Flatten','Four checks','Fallback']),
+ T(['把文本、列表和字典转为一份待检查的内容，包含正文以外的字段。','四项检查共同决定通过标识。英文新主张的关键词检查仍有遗漏风险。','可选模型未返回内容时改用模板。draft_ready 仅表示草稿已生成，审核要另读 compliance。'],['Collect strings, lists and dictionaries, including fields beyond the body.','Four checks set the pass flag. English keyword tests can miss new claims.','Fall back to templates when the model returns no draft. Check compliance separately from draft_ready.']),
+ '055',T('ABF 最佳落地奖 · 团队','ABF Best Implementation · Team')],
+ [
+ T('一张清单，如何因人而变？','How a checklist adapts.'),
+ T('哪些条目应该消失？','Which items should disappear?'),
+ T('拖动时间，观察阶段。','Move through time.'),
+ T('个人项目 · rules.js','Solo project · rules.js'),
+ T(['问卷','时间分段','规则匹配','离线卡片'],['Questions','Timing','Match','Card']),
+ T(['九道题记录居住条件。遇到冲突的多选答案，先保留排他项。','有精确提前量时用数值判断。缺少数值时依次查问卷和预警等级。','先过滤预警等级，再处理必要条件和排除条件。缺口为零时跳过补给条目。','生成可打印的个性化卡片。离线版本也能打开，规则与数据单独维护。'],['Nine questions capture the room. Exclusive options take precedence.','Prefer a numeric lead time, then questionnaire answers, then the warning level.','Filter by warning level, inclusion, exclusion and supply gaps.','Print a personal card or open the offline version. Data and logic are separate.']),
+ T(['时间边界','多条件匹配','保留排除原因'],['Boundaries','Conditions','Exclusions']),
+ T(['提前量精确到 2 小时时仍在准备阶段，小于 2 小时才切换。这里展示的是原型逻辑。','不同题目同时满足，同一道题命中任意选项即可。只要命中排除项，就会返回 false。','记录每一条被排除的理由，让开发者能够检查为什么一条建议没有出现。'],['Exactly two hours stays in the earlier phase. This is prototype logic.','Match all required keys. Any excluded overlap rejects the item.','Keep a reason for every dropped item so omissions can be traced.']),
+ '7 / 7',T('时间边界 4 项 · 条件筛选 3 项','Four timing checks · Three matching checks')],
+ [
+ T('从文件清单，到逐份回执。','From file list to receipt.'),
+ T('同意方案后，文件移动了吗？','Did approval move the files?'),
+ T('改变审批结果。','Change the approval outcome.'),
+ T('V1.1.2 · 团队 Skill 原文，属于指令规范','V1.1.2 · Team Skill instructions'),
+ T(['只读查重','确认方案','平台审批','逐份核验'],['Inspect','Plan','Approval','Verify']),
+ T(['只读取清单与重复组。保留哪一份由用户决定。','按项目、类型和年份整理建议，缺失项目的文件单独列出。','建目录、标签和批量移动分别遵循平台的审批条件。等待时不能重复委托。','回执不全时检查真实目标路径。无法核实的条目保持待核验。'],['Read duplicate groups and leave the final choice to the user.','Suggest project, type and year. Separate unknown projects.','Directory, tag and move steps have distinct permissions. Never duplicate a pending request.','Verify actual destinations when receipts are incomplete. Flag unresolved files.']),
+ T(['只读规则','审批状态','移动回执'],['Duplicates','Approval','Receipts']),
+ T(['默认保留最近修改的一份只是一条建议，查重不删除文件。','用户确认与平台批准属于两个事件。拒绝时需保留前序已完成事项。','不覆盖同名文件。核实每份文件的去向，无法验证时报告缺口。'],['Suggest the newest copy. Duplicate checking never deletes files.','Plan confirmation and platform approval are distinct. Keep earlier results on rejection.','Never overwrite. Verify destinations individually and report missing evidence.']),
+ 'V1.1.2',T('绿联黑客松 · Skill 安装包','UGREEN hackathon · Skill package')]
+]
+
+function chapter(p,i){
+ const d=p[lang],z=details()[i],idea=insights()[i]||[
+ i===4?T('从住户的答案出发。','Start with the resident.'):T('先给选择权，再执行。','Give people a choice.'),
+ i===4?T('把条目写成可以检查的规则。问卷答案变化时，能解释每一条为什么保留，也能追踪哪些条件让它消失。','Keep each rule traceable so a resident can see why an answer changes the list.'):T('把查重、建议、用户确认与平台审批拆开。即使流程在中间停止，报告也要说明已经完成的操作。','Separate inspection, confirmation and approval. Even an interrupted workflow needs an accurate receipt.')]
+ const proof=i===0?ext(gh,T('访问开源仓库','GitHub')):i===1?`<button class="link" data-replay>${T('实机演示','Device video')} ↑</button>`:i===4?ext('https://tianchi.aliyun.com/forum/post/1097244',T('天池作品页','Tianchi entry')):i===5?'':(i===2?[0,2]:[1]).map(k=>`<button class="link" data-doc="${k}">${nameOf(k)} ${arrow}</button>`).join('')
+ const kicker=j=>`<span class="micro">0${j+1}　/　${labels()[j]}</span>`
+ return `<article class="story" data-project="${i}" ${tone(i)}>
+ <section class="stage opening"><div class="storyLead"><span>${p.num} / 06　 ·　${d.subtitle}</span><h2>${productName(i)}</h2><p>${d.desc}</p>
+ <div class="skiprow">${[1,3,5].map(j=>`<a href="#project-${p.id}/${routes[j]}">${labels()[j]} ↓</a>`).join('')}</div></div>${exhibit(i)}</section>
+ <section class="stage reasoning"><div class="storyText"><div class="stickyCopy">${kicker(1)}<h3>${idea[0]}</h3></div><div><p>${d.problem}</p><p>${idea[1]}</p></div></div></section>
+ <section class="stage flow"><div class="storyWidth">${kicker(2)}<h3>${z[0]}</h3><div class="flowframe"><div class="flowpick">${z[4].map((v,n)=>`<button data-flow="${n}" aria-pressed="${!n}"><span>0${n+1}</span>${v}</button>`).join('')}</div>
+ <div class="flowdesc"><div class="signal" aria-hidden="true"><b></b><b></b><b></b><b></b></div><div id="path${i}" aria-live="polite"></div><button class="stepForward" aria-label="${T('下一步','Next step')}" data-forward>→</button></div></div></div></section>
+ <section class="stage implementation"><div class="storyWidth">${kicker(3)}<h3>${z[1]}</h3><div class="editor"><div class="tabs">${switches(z[6],'snippet')}</div><div class="explain" id="info${i}" aria-live="polite"></div><div id="code${i}" class="codepane"></div><p class="credit">${z[3]} · ${T('高亮行对应上方讲解','Highlighted lines match the note above')}</p></div>
+ ${i===0||i===2?`<details class="archive"><summary>${i===0?T('继续阅读开源实现，试运行讨论策略','Explore the public code and try the routing function'):T('查看输出结构与内部复核字段','Explore the schema and review fields')}</summary>${engineering(i)}</details>`:''}</div></section>
+ <section class="stage lab"><div class="storyWidth">${kicker(4)}<h3>${z[2]}</h3>${lab(i)}</div></section>
+ <section class="stage results"><div class="storyText"><div>${kicker(5)}<h3 class="figure">${z[8]}</h3><p>${z[9]}</p><div class="proofrow">${proof}</div></div><div><h4>${i===5?T('团队分工','Team roles'):T('我的工作','My role')}</h4><ul>${d.role.map(r=>`<li>${r}</li>`).join('')}</ul><h4>${T('实际成果','Outcome')}</h4><p>${d.result}</p><p class="toolsUsed">${p.tags.join(' · ')}</p></div></div>
+ <div class="nextLine">${i===5?`<button data-all>${T('返回作品总览','Project overview')} ↑</button><a href="mailto:xwron@outlook.com">xwron@outlook.com</a>`:`<span>${T('下一个项目','Up next')}</span><a href="#project-${projects[i+1].id}">${productName(i+1)} ↓</a>`}</div></section></article>`
+}
+function focusLine(el){
+ const pre=el.querySelector('pre'),line=el.querySelector('.targetline')
+ if(!pre||!line)return
+ const offset=line.getBoundingClientRect().top-pre.getBoundingClientRect().top
+ pre.scrollTop+=offset-pre.clientHeight*.24
+}
+function chooseOption(i,key,n){
+ const scope=$('body').children[i]
+ scope.querySelectorAll('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset[key])===n))
+}
+function flow(i,n){
+ chooseOption(i,'flow',n)
+ const z=details()[i],el=$('path'+i)
+ el.innerHTML=`<b>${z[4][n]}</b><p>${z[5][n]}</p>`
+ el.parentElement.style.setProperty('--step',n)
+ el.dataset.n=n
+}
+function tourSuffix(i,j){
+ if(!j)return ''
+ const tab=j===3?Number($('code'+i)?.dataset.tab):0
+ return '/'+routes[j]+(tab?'/'+(tab+1):'')
+}
+function viewCode(i,n){
+ $('code'+i).dataset.tab=n
+ chooseOption(i,'snippet',n)
+ const x=extracts[i][n]
+ $('info'+i).textContent=details()[i][7][n]
+ const off=Math.min(...x.lines.filter(l=>l.trim()).map(l=>l.search(/\S/)))
+ $('code'+i).innerHTML=`<div class="filename"><b>${safeCode(x.file)}</b><span>L${x.a}–${x.a+x.lines.length-1}</span></div><pre tabindex="0" aria-label="${safeCode(x.fn)}"><code>${x.lines.map((s,k)=>`<span class="line ${k+x.a>=x.lo&&k+x.a<=x.hi?'targetline':''}"><i>${x.a+k}</i><span>${safeCode(s.slice(off)).replace(/("[^"]*"|'[^']*')/g,'<b>$1</b>')}</span></span>`).join('')}</code></pre>`
+ if(caseBox.open)focusLine($('code'+i))
+}
+const choices=()=>[
+ T(['正常写入','丢失事件','补写并校验'],['Healthy','Lose an event','Repair and verify']),[],
+ T(['文案一致','人数改动','项目冲突'],['Same copy','Changed count','Wrong project']),
+ T(['完整草稿','漏免责声明','授权不明'],['Complete','No disclaimer','Unclear consent']),[],
+ T(['等待审批','批准移动','拒绝移动'],['Pending','Approve','Decline'])]
+function lab(i){
+ const range=i===1||i===4
+ return `<div class="experiment"><div class="playhead"><small>${T('交互模拟 · 虚构数据','Simulation · Fictional data')}</small><button data-reset>${T('重置','Reset')} ↺</button></div>
+ ${range?`<label>${i===1?T('模拟画面回传耗时','Simulated return time'):T('距离峰值','Time to peak')}<input type="range" min="0" max="${i===1?900:6}" step="${i===1?10:0.5}" value="${i===1?260:2}"></label>`:switches(choices()[i],'trial')}
+ <div id="result${i}" aria-live="polite" class="labresult"></div></div>`
+}
+function calculate(i,n){
+ chooseOption(i,'trial',n)
+ let metric,text,cells,bad=false
+ if(i===0){
+  let seq=n===1?[1,2,4,5]:[1,2,3,4,5]
+  let gaps=[1,2,3,4,5].filter(k=>!seq.includes(k))
+  bad=!!gaps.length
+  cells=[1,2,3,4,5].map(k=>seq.includes(k)?'0'+k:'×')
+  metric=bad?T('缺少事件 03','Event 03 missing'):T('5 个事件完整','5 events present')
+  text=[T('从 01 到 05 都有记录，重放位置与内存一致。','All five events reach the in-memory position.'),T('虽然 05 已经写入，03 仍然缺失。保持降级，避免错误地宣布恢复。','Event 05 was written, but 03 is missing. Stay in degraded mode.'),T('补齐 03，重放至 05，健康状态也已保存。此时才发出恢复通知。','Restore 03, replay to 05 and save health before announcing recovery.')][n]
+ }else if(i===1){
+  metric=(80+n)+' ms'
+  cells=['80 ms','+ '+n+' ms','= '+metric]
+  text=T('固定 80 ms 发送信令，再加上模拟回传时间。这是简化的时序示例，不代表头显实测延迟。','A fixed 80 ms for signaling plus simulated return time. Illustrative only, not device measurements.')
+ }else if(i===2){
+  bad=n!==0;metric=[T('待人工审核','Review pending'),T('文案不一致','Copy mismatch'),T('暂停生成','Generation paused')][n]
+  cells=n===2?['ID · A','≠','ID · B']:[T('正文 12 人','Copy 12'),n?'≠':'=',T('配图 ','Image ')+(n?21:12)+T(' 人','')]
+  text=[T('正文与图片一致，仍需审核人检查来源。','Matching copy still requires source review.'),T('渲染稿把 12 改成了 21。退回配图，不让排版改变事实。','The image changed 12 to 21. Return the image for correction.'),T('关联记录属于不同项目。清空渲染分节，在内部写下原因。','Project IDs disagree. Clear image sections and keep the reason internal.')][n]
+ }else if(i===3){
+  bad=n!==0;cells=['draft_ready',bad?'×':'✓','passed = '+!bad]
+  metric=bad?T('退回核对','Check again'):T('进入人工复核','Ready for review')
+  text=[T('四项示例检查均通过，发送权依然留给审核人。','All four checks pass. The reviewer still owns the send action.'),T('草稿已经生成，但缺少免责声明。生成状态与检查结果必须分开读取。','A draft exists, but the disclaimer is missing. Check both status fields.'),T('英文改写增加了来源不明的主张。先向原作者核实，不能直接发布。','The translation adds a claim with unclear provenance. Check the source before publishing.')][n]
+ }else if(i===4){
+  const stage=n<=0?2:n<2?1:0
+  metric=n+' h';cells=['≥ 2 h','0 < h < 2','≤ 0 h'].map((s,j)=>j===stage?'● '+s:s)
+  text=[T('准备阶段。恰好 2 小时仍落在这一区间。','Preparation includes exactly two hours.'),T('临近阶段。数值大于 0 且小于 2。','Imminent when strictly between zero and two.'),T('进行阶段。提前量到达 0 后切换。','During the event from zero onward.')][stage]+T(' 仅展示规则分段，不提供实时预警。',' Prototype logic only. No live warnings.')
+ }else{
+  bad=n===2;cells=T(['已查重','已确认',['待审批','已核验','已拒绝'][n]],['Scanned','Confirmed',['Pending','Verified','Declined'][n]])
+  metric=T(['等待批准','已归档 1 份','移动 0 份'],['Pending approval','1 file archived','0 files moved'])[n]
+  text=T(['采购合同与副本已分组，原件已选定。等待平台批准，不重复发起移动。','原件已移到「项目 A / 合同 / 2026」并核对路径。副本留在原处。','之前完成的目录创建仍然有效。合同与副本均保留在原位置。'],['The contract and its copy are grouped. Wait for platform approval without retrying.','The original reached Project A / Contracts / 2026. Its copy stayed in place.','The folder still exists. Both files remain where they were.'])[n]
+ }
+ const el=$('result'+i)
+ el.classList.toggle('bad',bad)
+ el.innerHTML=`<div class="cellrow">${cells.map(c=>`<span>${c}</span>`).join('')}</div><div><strong>${metric}</strong><p>${text}</p></div>`
+}
+function resetLab(i){
+ const slider=$('body').children[i].querySelector('input[type=range]')
+ if(slider)slider.value=slider.defaultValue
+ calculate(i,slider?Number(slider.value):0)
+}
+function setupStudio(){
+ requestAnimationFrame(()=>document.querySelectorAll('.editor .codepane').forEach(focusLine))
+ projects.forEach((p,i)=>{flow(i,0);viewCode(i,0);resetLab(i)})
+}
+$('body').addEventListener('click',e=>{
+ let b=e.target.closest('button');if(!b)return
+ let i=Number(b.closest('.story').dataset.project),d=b.dataset
+ if('flow'in d)flow(i,Number(d.flow))
+ if('forward'in d)flow(i,(Number($('path'+i).dataset.n)+1)%4)
+ if('snippet'in d){viewCode(i,Number(d.snippet));syncTour()}
+ if('trial'in d)calculate(i,Number(d.trial))
+ if('reset'in d)resetLab(i)
+})
+$('body').addEventListener('input',e=>{
+ if(e.target.type==='range')calculate(Number(e.target.closest('.story').dataset.project),Number(e.target.value))
+})
+
