@@ -206,7 +206,7 @@ function motionLabel(){
 $('pauseHero').onclick=()=>{
  motionStopped=!motionStopped
  motionLabel()
- if(!motionStopped)wake()
+ wake()
 }
 function autoLabel(){
  const b=$('autoSlide')
