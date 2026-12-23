@@ -12,10 +12,10 @@ function preview(i){
  <strong>${T('这间屋子，需要准备什么？','What fits this room?')}</strong>
  <button type="button" class="btn" data-clock aria-expanded="false" aria-controls="clockPreview">${T('试试时间轴','Try the timeline')}</button>
  <div id="clockPreview" hidden>
- <label for="hoursPreview">${T('距离峰值','Time to peak')}<output for="hoursPreview"></output></label>
+ <label for="hoursPreview">${T('模拟距峰值','Simulated lead')}<output for="hoursPreview"></output></label>
  <input id="hoursPreview" type="range" min="0" max="6" step="0.5" value="2">
  <div class="timeStops">${phaseNames().map((name,n)=>`<button type="button" data-hours="${n}">${name}</button>`).join('')}</div>
- <small>${T('时间分段演示 · 非实时预警','Prototype only · No live warnings')}</small>
+ <small class="introTask" aria-live="polite"></small>
  </div></div></div>`
 }
 function phaseIndex(n){return n<=0?0:n<2?1:2}
@@ -24,6 +24,7 @@ function drawPreview(input){
  const box=input.closest('.visual'),n=Number(input.value),phase=phaseNames()[phaseIndex(n)]
  box.querySelector('output').textContent=n+' h · '+phase
  box.querySelectorAll('[data-hours]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.hours)===phaseIndex(n)))
+ box.querySelector('.introTask').textContent=T(['示例 · 打开离线卡片，记录水电状态','示例 · 核对联络情况与离线卡片','示例 · 核对物资缺口，保存离线卡片'],['Example · Open card and log utility status','Example · Check contacts and offline access','Example · Check supplies and save a card'])[phaseIndex(n)]
  box.style.setProperty('--hours',n)
  box.querySelector('.paper small').textContent=n+' h'
  box.querySelector('.paper b').textContent=phase
@@ -166,12 +167,12 @@ function viewCode(i,n){
 const choices=()=>[
  T(['正常写入','丢失事件','补写并校验'],['Healthy','Lose an event','Repair and verify']),[],
  T(['文案一致','人数改动','项目冲突'],['Same copy','Changed count','Wrong project']),
- T(['完整草稿','漏免责声明','授权不明'],['Complete','No disclaimer','Unclear consent']),[],
+ T(['完整草稿','漏免责声明','无来源主张'],['Complete','No disclaimer','Unsourced claim']),[],
  T(['等待审批','批准移动','拒绝移动'],['Pending','Approve','Decline'])]
 function lab(i){
  if(i===1||i===4)return liveExperiment(i)
  return `<div class="experiment"><div class="playhead"><small>${T('交互模拟 · 虚构数据','Simulation · Fictional data')}</small><button data-reset>${T('重置','Reset')} ↺</button></div>
- ${switches(choices()[i],'trial')}
+ <p class="trialGuide">${T(['模拟断线后重放会议。试试丢掉 03，再补写一次。','','改动配图人数或关联项目，看看哪些反馈会被拦下。','给同一篇草稿制造不同问题，看看审核为什么退回。','','选一种平台审批结果，看原件和副本分别去了哪里。'],['Drop 03 and restore it to test meeting replay.','','Change a count or project and see what blocks a donor update.','Try different drafting mistakes and inspect the review outcome.','','Choose an approval outcome and check both file locations.'])[i]}</p>${switches(choices()[i],'trial')}
  <div id="result${i}" aria-live="polite" class="labresult"></div></div>`
 }
 function calculate(i,n,play=true){
@@ -188,15 +189,15 @@ function calculate(i,n,play=true){
   bad=!!gaps.length
   cells=[1,2,3,4,5].map(k=>seq.includes(k)?'0'+k:'×')
   metric=bad?T('缺少事件 03','Event 03 missing'):T('5 个事件完整','5 events present')
-  text=[T('从 01 到 05 都有记录，重放位置与内存一致。','All five events reach the in-memory position.'),T('虽然 05 已经写入，03 仍然缺失。保持降级，避免错误地宣布恢复。','Event 05 was written, but 03 is missing. Stay in degraded mode.'),T('补齐 03，重放至 05，健康状态也已保存。此时才发出恢复通知。','Restore 03, replay to 05 and save health before announcing recovery.')][n]
+  text=[T('从 01 到 05 都有记录，重放位置与内存一致。','All five events reach the in-memory position.'),T('虽然 05 已经写入，03 仍然缺失。重放会漏掉一次发言，先补齐再恢复。','Event 05 was written, but 03 is missing. Stay in degraded mode.'),T('补齐 03，重放至 05，健康状态也已保存。此时才发出恢复通知。','Restore 03, replay to 05 and save health before announcing recovery.')][n]
  }else if(i===2){
   bad=n!==0;metric=[T('待人工审核','Review pending'),T('文案不一致','Copy mismatch'),T('暂停生成','Generation paused')][n]
   cells=n===2?['ID · A','≠','ID · B']:[T('正文 12 人','Copy 12'),n?'≠':'=',T('配图 ','Image ')+(n?21:12)+T(' 人','')]
   text=[T('正文与图片一致，仍需审核人检查来源。','Matching copy still requires source review.'),T('渲染稿把 12 改成了 21。退回配图，不让排版改变事实。','The image changed 12 to 21. Return the image for correction.'),T('关联记录属于不同项目。清空渲染分节，在内部写下原因。','Project IDs disagree. Clear image sections and keep the reason internal.')][n]
  }else if(i===3){
-  bad=n!==0;cells=['draft_ready',bad?'×':'✓','passed = '+!bad]
+  bad=n!==0;cells=[T('已生成','Draft'),bad?'×':'✓',bad?T('未通过','Flagged'):T('通过','Passed')]
   metric=bad?T('退回核对','Check again'):T('进入人工复核','Ready for review')
-  text=[T('四项示例检查均通过，发送权依然留给审核人。','All four checks pass. The reviewer still owns the send action.'),T('草稿已经生成，但缺少免责声明。生成状态与检查结果必须分开读取。','A draft exists, but the disclaimer is missing. Check both status fields.'),T('英文改写增加了来源不明的主张。先向原作者核实，不能直接发布。','The translation adds a claim with unclear provenance. Check the source before publishing.')][n]
+  text=[T('四项示例检查均通过，发送权依然留给审核人。','All four checks pass. The reviewer still owns the send action.'),T('草稿已经生成，但漏了免责声明。补回声明后才能重新送审。','A draft exists, but the disclaimer is missing. Check both status fields.'),T('原文说回放仅限报名家庭，英文稿却写成所有人可看。退回修改，保留原来的授权范围。','The translation adds a claim with unclear provenance. Check the source before publishing.')][n]
  }else{
   bad=n===2;cells=T(['已查重','已确认',['待审批','已核验','已拒绝'][n]],['Scanned','Confirmed',['Pending','Verified','Declined'][n]])
   metric=T(['等待批准','已归档 1 份','移动 0 份'],['Pending approval','1 file archived','0 files moved'])[n]
