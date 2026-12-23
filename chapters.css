@@ -63,8 +63,8 @@
 .debate b:first-child{translate:0 -195%}.debate b:nth-child(2){translate:195% 0}.debate b:nth-child(3){translate:0 195%}.debate b:last-child{translate:-195% 0}
 .voices .peek{gap:32px}
 .mirror{position:relative;--split:50%}
-.mirror>span{width:clamp(244px,29vw,410px);height:auto;aspect-ratio:1.85;border-radius:24px;overflow:hidden;background:url(sido21.webp) center/cover;transform:rotateY(calc(var(--s)*60deg))}
-.mirror i{position:absolute;inset:0;background:url(sido27.webp) center/cover;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.mirror>span{width:clamp(244px,29vw,410px);height:auto;aspect-ratio:1.85;border-radius:24px;overflow:hidden;background:url(sido21.webp?v=uhd) center/cover;transform:rotateY(calc(var(--s)*60deg))}
+.mirror i{position:absolute;inset:0;background:url(sido27.webp?v=uhd) center/cover;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
 .mirror span:after{content:"↔";position:absolute;top:50%;left:var(--split);translate:-50% -50%;background:white;color:#111;border-radius:50%;line-height:30px;width:30px;text-align:center;box-shadow:0 0 0 1px #0002}
 .mirror i:after{content:"";position:absolute;left:calc(var(--split) - 2px);width:2px;inset-block:0;background:white}
 .cut .mirror input{appearance:none;position:absolute;inset:0;width:100%;height:calc(100% - 32px);opacity:0;cursor:ew-resize;touch-action:pan-y}
@@ -120,9 +120,11 @@
 .compare strong{font-size:clamp(22px,3vw,40px);transform:translateX(calc(var(--s)*-50%))}
 .film .cutInner{width:100%;padding:0}
 .film .cutInner>div{display:flex;gap:6px;transform:translateX(calc(var(--s)*62%));border-block:6px dotted #626674;padding-block:6px}
-.film button{width:min(21vw,265px);height:clamp(150px,31svh,320px);background:linear-gradient(transparent,#080913ee),url(sido21.webp) center/cover;display:grid;align-content:end;padding:10px 5px;overflow-wrap:anywhere}
-.film button:nth-child(even){background-image:linear-gradient(transparent,#080913ee),url(sido27.webp)}
-.film button:nth-child(3){background-position:34% center}
+.film button{width:min(21vw,265px);height:clamp(150px,31svh,320px);background:linear-gradient(transparent,#080913ee),url(sido21.webp?v=uhd) center/cover;display:grid;align-content:end;padding:10px 5px;overflow-wrap:anywhere}
+.film button:nth-child(even){background-image:linear-gradient(transparent,#080913ee),url(sido27.webp?v=uhd)}
+.film button:nth-child(2){background-image:linear-gradient(transparent,#080913ee),url(sido.webp?v=uhd)}
+.film button:nth-child(3){background-image:linear-gradient(transparent,#080913ee),url(sido24.webp);background-position:34% center}
+.compare .mirror>span{background-size:121% auto;background-position:50% 2%}
 .film button:hover{background-size:auto 115%}
 .shutter .cutInner>div{position:absolute;inset:-20%;display:flex;pointer-events:none;transform:rotate(-12deg);z-index:-1}
 .shutter i{flex:1;background:linear-gradient(90deg,#a9c7f622,transparent);transform:rotateY(calc(490deg * var(--travel)))}
@@ -133,8 +135,8 @@
 .latency output{color:var(--light)}
 .latency:before{background:repeating-linear-gradient(90deg,transparent 0 15px,#b9eafa52 16px 17px);inset:39% 0;transform:translateX(calc(var(--travel)*30%)) scaleY(calc(.3 + var(--a)));mask-image:linear-gradient(90deg,black,transparent 32% 68%,black)}
 .splitFilm .cutInner{display:flex;justify-content:center;gap:0;width:100%;padding:0}
-.splitFilm .cutInner>div{width:50%;font-size:clamp(54px,10vw,150px);font-weight:650;padding:40px 5px;background:linear-gradient(#10111866,#101118dd),url(sido.webp) center/cover;transform:translateY(calc(140% * var(--s)))}
-.splitFilm .cutInner>div+div{transform:translateY(calc(-140% * var(--s)));background-image:linear-gradient(#10111866,#101118dd),url(sido27.webp)}
+.splitFilm .cutInner>div{width:50%;font-size:clamp(54px,10vw,150px);font-weight:650;padding:40px 5px;background:linear-gradient(#10111866,#101118dd),url(sido.webp?v=uhd) center/cover;transform:translateY(calc(140% * var(--s)))}
+.splitFilm .cutInner>div+div{transform:translateY(calc(-140% * var(--s)));background-image:linear-gradient(#10111866,#101118dd),url(sido27.webp?v=uhd)}
 .privacy strong{clip-path:inset(0 calc(100% * var(--a)) 0 0)}
 .audit .cutInner>div,.contract .cutInner>div,.sign .cutInner>div{background:#e6e8ed;color:#141921;padding:21px 32px;text-align:left;width:min(100%,465px);border-radius:6px;box-shadow:0 20px 60px #0006}
 .audit .cutInner>div{clip-path:inset(0 0 calc(var(--a)*96%) 0);transform:rotate(calc(-3deg + var(--s)*14deg))}

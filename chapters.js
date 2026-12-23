@@ -24,7 +24,7 @@ function cutHint(i,k){
  ['点一项，看看活动记录要经过哪些检查才能外发。','点一项，查看哪些错误会让系统暂停出图。','原始记录是 12 人。点配图检查人数，或模拟关联错项目。'],
  ['点一个环节，看看原稿怎样变成待审核的草稿。','选一条规则，查看草稿生成后还要检查什么。','示例草稿已经生成。选一处改动，看看它能否通过检查。'],
  ['点一个步骤，追踪问卷答案怎样变成离线清单。','选一条规则，检查清单为什么会增减。','选一个时间点，比较同一户人家的示例清单。'],
- ['点一个步骤，了解重复合同如何被核验。','选择一条归档规则，看看文件会不会被误移。','模拟审批。用户已选定原件，平台是否允许移动？']
+ ['点一个步骤，了解重复合同如何被核验。','选择一条归档规则，看看文件会不会被误移。','模拟平台审批。两份合同在收件箱，只有原件申请移到项目 A / 合同 / 2026。']
  ],[
  ['Choose a step to trace a message through a meeting.','Pick a snippet to explore recovery after disconnection.','Remove event 03, then restore it to compare replay results.'],
  ['Tap a frame to trace the outfit pipeline.','Pick a step to see how it affects the mirror.','Drag to change the delay. The right swatch waits for the signal and frame.'],
@@ -40,13 +40,13 @@ function testResult(i,n){
  {},{1:'配图把 12 人写成 21 人。退回配图，正文保留 12 人。',2:'正文属于项目 A，记录来自 B。暂停生成，先核对来源。'},
  {1:'退回草稿。缺少免责声明，生成成功也不能发布。',2:'退回核实。英文稿新增了原文没有的主张，需要提供来源。'},
  {2:'准备清单 · 核对物资缺口，保存离线卡片。恰好 2 小时仍属准备阶段。',1:'最后核对 · 检查联络情况，确认离线卡片能打开。',0:'峰值已到 · 转为查看离线卡片，记录水电状态。'},
- {1:'核验通过。原件移到项目 A / 合同 / 2026，副本留在收件箱。',2:'移动 0 份。两份文件留在原位，已建目录保留，不重复申请。'}
+ {1:'已批准，把原件交给平台移动。副本留在收件箱，原件是否到达还需要查目标目录。',2:'移动 0 份。两份文件留在原位，已建目录保留，不重复申请。'}
  ],[
  {1:'Event 03 is missing. Receiving 05 alone does not prove recovery.',2:'Events 01–05 replayed in order. Save the healthy state before reporting recovery.'},
  {},{1:'The image changed 12 to 21. Return the image and keep 12 in the text.',2:'A and B are different projects. Pause generation and verify the source.'},
  {1:'Returned. A completed draft still needs the disclaimer.',2:'The translation adds an unsupported claim. Verify it before publishing.'},
  {2:'Prepare · Check supply gaps and save a card. Exactly two hours still counts.',1:'Final checks · Confirm contacts and offline access.',0:'At peak · Open the card and record utility status.'},
- {1:'Verified. Original moved to A / Contracts / 2026. Copy stayed.',2:'No files moved. Existing folder kept. No retry.'}
+ {1:'Approved. Only the original is submitted for moving. Verify its destination separately.',2:'No files moved. Existing folder kept. No retry.'}
  ])[i][n]
 }
 // The small demonstrations are local to the chapter and never block scrolling.
@@ -98,7 +98,12 @@ function explainCut(button){
  const message='testJump'in d?testResult(i,n):stepExample(i,n,'sourceJump'in d)
  note.querySelector('p').textContent=message
  more.hidden=false
- more.dataset.choice=n
+ more.dataset.choice=i===5&&'testJump'in d?0:n
+ if(i===5&&'testJump'in d){
+  const route=box.querySelector('.routeState')
+  route.textContent=n===1?T('原件 → 项目 A · 待核验','Original → A · Unverified'):T('原件 + 副本 → 留在收件箱','Both → Inbox')
+  more.textContent=T('独立实验 · 核对回执 ↓','Separate test · Check receipt ↓')
+ }
  box.querySelectorAll('[data-node-jump],[data-source-jump],[data-test-jump]').forEach(b=>b.setAttribute('aria-pressed',b===button))
  if(i===0&&'testJump'in d){
   const gap=box.querySelector('[data-test-jump="1"]')
@@ -200,7 +205,7 @@ function addCuts(story,i){
  scene('inbox',`<strong>${questions[i]}</strong>${invitation(i)}`),
  scene('directories',`<div>${z[4].map((x,k)=>btn('node',k,'└─ '+x)).join('')}</div>`),
  scene('contract',`<div><b>office-inbox-archiver</b>${[0,1,2].map(src).join('')}</div>`),
- scene('sign',`<div>${T('移动申请','Move request')}　/　01<strong>${T('采购合同','Purchase contract')}.docx</strong><p>${test(2,T('拒绝','Decline'))}${test(1,T('批准','Approve'))}</p></div>`),
+ scene('sign',`<div>${T('移动申请','Move request')}　/　01<strong>${T('采购合同','Purchase contract')}.docx</strong><small class="routeState">${T('收件箱 → 项目 A · 待批准','Inbox → A · Pending')}</small><p>${test(2,T('拒绝','Decline'))}${test(1,T('批准','Approve'))}</p></div>`),
  scene('rename',`<span>${T('新建文档最终版2','New document final 2')}.docx</span><strong>${T('软件维护服务合同','Software maintenance contract')}</strong><small>↳ ${T('项目 B / 合同 / 2026','B / Contracts / 2026')}</small>`)]
  ][i]()
  const stages=story.querySelectorAll(':scope > .stage')
@@ -284,12 +289,3 @@ function archiveReport(){
  <p>${T('2026.12.02 · 样本副本实际移动并核验。审批、标签为模拟，尚未在 Uliya NAS 上验证。','2026.12.02 · Copies were moved and checked locally. Approval and tags were simulated. No Uliya NAS device test.')}</p>
  ${tests.map(([name,note],k)=>`<details ${!k?'open':''}><summary>${name}</summary><p>${note}</p></details>`).join('')}</div></div></div>`
 }
-$('body').addEventListener('click',e=>{
- const btn=e.target.closest('[data-approve]')
- if(!btn)return
- const area=btn.closest('.visual'),out=area.querySelector('.quickApproval'),start=area.querySelector('[data-approve=start]')
- const mode=btn.dataset.approve
- if(!out.contains(start))start.hidden=true
- out.innerHTML=mode==='start'?`<p>${T('模拟 · 将采购合同移到项目 A / 合同 / 2026？','Demo · Move to A / Contracts / 2026?')}</p><button data-approve="yes">${T('批准','Approve')}</button><button data-approve="no">${T('拒绝','Decline')}</button>`:`<p>${mode==='yes'?T('模拟回执 · 已归档 1 份，副本留在原位。','Demo · One file archived. Copy retained.'):T('模拟回执 · 移动 0 份，不重复申请。','Demo · No moves or retries.')}</p><button data-approve="start">${T('再试一次','Retry')}</button> <a href="#project-ugreen/design">${T('了解归档规则 ↓','Explore the rules ↓')}</a>`
- if(e.detail===0)out.querySelector('button').focus({preventScroll:true})
-})

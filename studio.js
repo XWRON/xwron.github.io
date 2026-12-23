@@ -3,48 +3,72 @@ function artwork(i){
  return `<div class="art newArt" aria-hidden="true">${folder?`<div class="folio"><span></span><span></span><span></span><div>✓</div></div>`:`<div class="weather"><div class="orbit"></div><div class="paper"><small>09 / 09</small><b>${T('我的清单','My list')}</b><i></i><i></i><i></i></div></div>`}</div>`
 }
 function preview(i){
- if(i===5)return `<div class="visual ugreen">${artwork(i)}<div><small>UGREEN　/　ULIYA</small>
- <strong>${T('文件去哪，由你确认。','You decide what moves.')}</strong>
- <button class="btn" data-approve="start">${T('模拟一次审批','Simulate approval')}</button>
- <div class="quickApproval" aria-live="polite"></div></div></div>`
- return `<div class="visual typhoon">${artwork(i)}<div class="weatherIntro">
- <small>HACK4GOOD　/　WEB</small>
- <strong>${T('这间屋子，需要准备什么？','What fits this room?')}</strong>
- <button type="button" class="btn" data-clock aria-expanded="false" aria-controls="clockPreview">${T('试试时间轴','Try the timeline')}</button>
- <div id="clockPreview" hidden>
- <label for="hoursPreview">${T('模拟距峰值','Simulated lead')}<output for="hoursPreview"></output></label>
- <input id="hoursPreview" type="range" min="0" max="6" step="0.5" value="2">
- <div class="timeStops">${phaseNames().map((name,n)=>`<button type="button" data-hours="${n}">${name}</button>`).join('')}</div>
- <small class="introTask" aria-live="polite"></small>
+ if(i===5)return `<div class="visual ugreen sortDemo">${artwork(i)}<div class="filing">
+ <small>${T('模拟收件箱 · 只读','Sample inbox · Read only')}</small>
+ <strong>${T('文件名含糊，怎么归档？','Where does this file belong?')}</strong>
+ <div class="timeStops">${T(['有项目名','缺项目名'],['Project known','No project']).map((x,n)=>`<button data-sort="${n}" aria-pressed="${!n}">${x}</button>`).join('')}</div>
+ <div class="fileRoute" aria-live="polite">${routeCard(0)}</div></div></div>`
+ return `<div class="visual typhoon trying">${artwork(i)}<div class="weatherIntro">
+ <small>${T('台风时间轴 · 模拟情景','Storm timeline · Illustration')}</small>
+ <strong>${T('离线卡，何时存、何时用？','When do you save or open the card?')}</strong>
+ <div id="clockPreview">
+ <label for="hoursPreview">${T('距峰值','Time to peak')}<output for="hoursPreview"></output></label>
+ <input id="hoursPreview" type="range" min="0" max="3" step="0.5" value="3">
+ <div class="timeStops">${phaseNames().map((name,n)=>`<button type="button" data-hours="${[0,1,3][n]}">${name}</button>`).join('')}</div>
+ <div class="introTask" aria-live="polite"></div>
  </div></div></div>`
+}
+function routeCard(n){
+ const file=T('新建文档最终版2.docx','New document final 2.docx')
+ const source=T(['项目 B · 软件维护服务合同 · 2026','软件维护服务合同 · 2026'],['Project B · Service contract · 2026','Service contract · 2026'])[n]
+ const path=T(['项目 B / 合同 / 2026','待补项目'],['B / Contracts / 2026','Project needed'])[n]
+ const reason=T(['正文给出了项目、类型和年份。生成归档建议，文件仍在收件箱。','缺少项目归属，无法确定目录。先请用户补全，避免归错项目。'],['Three fields give a suggested path. The file stays in the inbox.','A project is missing. Ask the owner before suggesting a folder.'])[n]
+ return `<b>${file}</b><span>${T('正文','Text')} · ${source}</span><em>↳ ${path}</em><p>${reason}</p>`
 }
 function phaseIndex(n){return n<=0?0:n<2?1:2}
 function phaseNames(){return T(['进行中','临近','准备'],['During','Near','Prepare'])}
+// Half-hour examples illustrate the three actual rule bands.
+function scenario(n){
+ return T([
+ ['打开离线卡','峰值已到，切换到已保存的记录。断网时仍能查看。'],
+ ['查看未确认项','只剩半小时，把仍未联系上的成员排在最前。'],
+ ['核对联络记录','距峰值 1 小时，把离线卡里的名单与联络记录对照。'],
+ ['试着离线打开','已不足 2 小时，清单从创建卡片切换到检查能否使用。'],
+ ['保存离线卡','正好 2 小时仍在准备阶段。把刚才的清单留在本机。'],
+ ['标出物资缺口','已有的物资从待办里移除，卡片只保留未完成项。'],
+ ['建立家庭清单','向左滑，模拟时间推进。先把住户和房间信息写进卡片。']
+ ],[
+ ['Open the saved card','At peak, the saved record is available offline.'],
+ ['Check open items','With half an hour left, show unconfirmed contacts first.'],
+ ['Compare contacts','Compare the list on the card with the contact log.'],
+ ['Test offline access','Under two hours, switch from creating to checking the card.'],
+ ['Save the card','Two hours still counts as preparation. Save the list locally.'],
+ ['Mark missing items','Remove items already in stock from the list.'],
+ ['Create a list','Slide left to advance time. Begin with the household and room.']
+ ])[Math.round(2*n)]
+}
 function drawPreview(input){
  const box=input.closest('.visual'),n=Number(input.value),phase=phaseNames()[phaseIndex(n)]
  box.querySelector('output').textContent=n+' h · '+phase
- box.querySelectorAll('[data-hours]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.hours)===phaseIndex(n)))
- box.querySelector('.introTask').textContent=T(['示例 · 打开离线卡片，记录水电状态','示例 · 核对联络情况与离线卡片','示例 · 核对物资缺口，保存离线卡片'],['Example · Open card and log utility status','Example · Check contacts and offline access','Example · Check supplies and save a card'])[phaseIndex(n)]
+ box.querySelectorAll('[data-hours]').forEach(b=>b.setAttribute('aria-pressed',phaseIndex(+b.dataset.hours)===phaseIndex(n)))
+ const [title,reason]=scenario(n)
+ box.querySelector('.introTask').innerHTML=`<b>${title}</b><p>${reason}</p>`
  box.style.setProperty('--hours',n)
  box.querySelector('.paper small').textContent=n+' h'
  box.querySelector('.paper b').textContent=phase
  input.setAttribute('aria-valuetext',n+' h · '+phase)
 }
 $('body').addEventListener('click',e=>{
- const b=e.target.closest('[data-clock],[data-hours]')
+ const b=e.target.closest('[data-hours],[data-sort]')
  if(!b)return
- const box=b.closest('.visual'),panel=box.querySelector('#clockPreview'),input=panel.querySelector('input')
- if(b.hasAttribute('data-clock')){
-   panel.hidden=!panel.hidden
-   box.classList.toggle('trying',!panel.hidden)
-   b.setAttribute('aria-expanded',!panel.hidden)
-   b.textContent=panel.hidden?T('试试时间轴','Try the timeline'):T('收起时间轴','Close timeline')
-   if(panel.hidden){
-     box.querySelector('.paper small').textContent='09 / 09'
-     box.querySelector('.paper b').textContent=T('我的清单','My list')
-     return
-   }
- }else input.value=b.dataset.hours
+ const box=b.closest('.visual')
+ if(b.hasAttribute('data-sort')){
+  box.querySelectorAll('[data-sort]').forEach(el=>el.setAttribute('aria-pressed',el===b))
+  box.querySelector('.fileRoute').innerHTML=routeCard(+b.dataset.sort)
+  return
+ }
+ const input=box.querySelector('input')
+ input.value=b.dataset.hours
  drawPreview(input)
 })
 $('body').addEventListener('input',e=>{if(e.target.id==='hoursPreview')drawPreview(e.target)})
@@ -103,7 +127,7 @@ const details=()=>detailCache[lang]??=[
  [
  T('从文件清单，到逐份回执。','From file list to receipt.'),
  T('同意方案后，文件移动了吗？','Did approval move the files?'),
- T('改变审批结果。','Change the approval outcome.'),
+ T('收到成功回执，真的归档了吗？','Is a success receipt enough?'),
  T('V1.1.2 · 团队 Skill 原文，属于指令规范','V1.1.2 · Team Skill instructions'),
  T(['只读查重','确认方案','平台审批','逐份核验'],['Inspect','Plan','Approval','Verify']),
  T(['只读取清单与重复组。保留哪一份由用户决定。','按项目、类型和年份整理建议，缺失项目的文件单独列出。','建目录、标签和批量移动分别遵循平台的审批条件。等待时不能重复委托。','回执不全时检查真实目标路径。无法核实的条目保持待核验。'],['Read duplicate groups and leave the final choice to the user.','Suggest project, type and year. Separate unknown projects.','Directory, tag and move steps have distinct permissions. Never duplicate a pending request.','Verify actual destinations when receipts are incomplete. Flag unresolved files.']),
@@ -168,11 +192,11 @@ const choices=()=>[
  T(['正常写入','丢失事件','补写并校验'],['Healthy','Lose an event','Repair and verify']),[],
  T(['文案一致','人数改动','项目冲突'],['Same copy','Changed count','Wrong project']),
  T(['完整草稿','漏免责声明','无来源主张'],['Complete','No disclaimer','Unsourced claim']),[],
- T(['等待审批','批准移动','拒绝移动'],['Pending','Approve','Decline'])]
+ T(['只看回执','找到文件','查无文件'],['Receipt','Found','Missing'])]
 function lab(i){
  if(i===1||i===4)return liveExperiment(i)
  return `<div class="experiment"><div class="playhead"><small>${T('交互模拟 · 虚构数据','Simulation · Fictional data')}</small><button data-reset>${T('重置','Reset')} ↺</button></div>
- <p class="trialGuide">${T(['模拟断线后重放会议。试试丢掉 03，再补写一次。','','改动配图人数或关联项目，看看哪些反馈会被拦下。','给同一篇草稿制造不同问题，看看审核为什么退回。','','选一种平台审批结果，看原件和副本分别去了哪里。'],['Drop 03 and restore it to test meeting replay.','','Change a count or project and see what blocks a donor update.','Try different drafting mistakes and inspect the review outcome.','','Choose an approval outcome and check both file locations.'])[i]}</p>${switches(choices()[i],'trial')}
+ <p class="trialGuide">${T(['模拟断线后重放会议。试试丢掉 03，再补写一次。','','改动配图人数或关联项目，看看哪些反馈会被拦下。','给同一篇草稿制造不同问题，看看审核为什么退回。','','独立模拟 · 批准后平台返回成功。切换目标目录的查询结果，判断能否标记为已归档。'],['Drop 03 and restore it to test meeting replay.','','Change a count or project and see what blocks a donor update.','Try different drafting mistakes and inspect the review outcome.','','Separate case · The move reports success. Check the destination before trusting the receipt.'])[i]}</p>${switches(choices()[i],'trial')}
  <div id="result${i}" aria-live="polite" class="labresult"></div></div>`
 }
 function calculate(i,n,play=true){
@@ -199,15 +223,17 @@ function calculate(i,n,play=true){
   metric=bad?T('退回核对','Check again'):T('进入人工复核','Ready for review')
   text=[T('四项示例检查均通过，发送权依然留给审核人。','All four checks pass. The reviewer still owns the send action.'),T('草稿已经生成，但漏了免责声明。补回声明后才能重新送审。','A draft exists, but the disclaimer is missing. Check both status fields.'),T('原文说回放仅限报名家庭，英文稿却写成所有人可看。退回修改，保留原来的授权范围。','The translation adds a claim with unclear provenance. Check the source before publishing.')][n]
  }else{
-  bad=n===2;cells=T(['已查重','已确认',['待审批','已核验','已拒绝'][n]],['Scanned','Confirmed',['Pending','Verified','Declined'][n]])
-  metric=T(['等待批准','已归档 1 份','移动 0 份'],['Pending approval','1 file archived','0 files moved'])[n]
-  text=T(['采购合同与副本已分组，原件已选定。等待平台批准，不重复发起移动。','原件已移到「项目 A / 合同 / 2026」并核对路径。副本留在原处。','之前完成的目录创建仍然有效。合同与副本均保留在原位置。'],['The contract and its copy are grouped. Wait for platform approval without retrying.','The original reached Project A / Contracts / 2026. Its copy stayed in place.','The folder still exists. Both files remain where they were.'])[n]
+  bad=n===2
+  cells=T(['回执成功','→',['待查路径','地址匹配','未找到'][n]],['Success','→',['Unchecked','Matched','Missing'][n]])
+  metric=T(['还不能确认','已核验 1 份','待核验 1 份'],['Unverified','1 verified','1 unresolved'])[n]
+  text=T(['回执只说明平台报告成功。还要去「项目 A / 合同 / 2026」查找采购合同.docx。','目标目录里找到了对应合同。现在才能把它计入已归档，副本仍在收件箱。','回执显示成功，目标目录却没有合同。先保留异常记录，避免再搬一次。'],['The platform reports success. Check A / Contracts / 2026 for the contract.','The contract matches the destination. Count it as archived. The duplicate stays.','Success was reported but the contract is missing. Flag it instead of retrying.'])[n]
  }
  const el=$('result'+i)
  el.classList.toggle('bad',bad)
  el.innerHTML=`<div class="labgraphic"><div class="cellrow">${cells.map(c=>`<span>${c}</span>`).join('')}</div></div><div><strong>${metric}</strong><p>${text}</p></div>`
 }
 function resetLab(i){
+ if(i===4&&$('hoursPreview')&&!$('clockPreview').querySelector('output').value)drawPreview($('hoursPreview'))
  const slider=$('body').querySelector('.story[data-project="'+i+'"] .experiment input[type=range]')
  if(slider)slider.value=slider.defaultValue
  calculate(i,slider?Number(slider.value):0,false)
@@ -249,7 +275,7 @@ function playScene(){
  const card=$('grid').children[slide]
  if(!card||reduce.matches)return
  const screen=card.querySelector('.screen')
- const frames=screen?['manual-web.png','summary.png']:card.classList.contains('xr')?['sido21.webp','sido27.webp']:[]
+ const frames=screen?['manual-web.png','summary.png']:card.classList.contains('xr')?['sido21.webp?v=uhd','sido27.webp?v=uhd']:[]
  if(card.querySelector('.sceneFrame'))return
  for(const src of frames){
   const img=new Image()
@@ -484,36 +510,42 @@ function liveExperiment(i){
  <path stroke="#242b48" stroke-width="3" d="M73 34l9 10m0-10-9 10"/></svg>`
  return `<div class="experiment liveLab">
  <div class="playhead"><small>${xr?T('换装模拟 · 非头显实测','Illustration · Not device data'):T('示例清单 · 非实时预警','Sample list · No live alerts')}</small><button data-reset>${T('重置','Reset')} ↺</button></div>
- <p class="labGuide">${xr?T('向右拖，延长回传时间。左边先换衣，看看镜子晚多久跟上。','Drag right to slow the return. The left changes first. Watch the mirror catch up.'):T('向左拖到峰值。试试从 2 小时滑到 1 小时，看看清单换了哪几项。','Drag left toward the peak. Compare the checklist at two hours and one hour.')}</p>
+ <p class="labGuide">${xr?T('向右拖，延长回传时间。左边先换衣，看看镜子晚多久跟上。','Drag right to slow the return. The left changes first. Watch the mirror catch up.'):T('向左滑动，对比上一时刻和当前任务。半小时情景为举例，少于 2 小时进入临近阶段，峰值时转为记录。','Slide left to compare tasks. Half-hour examples illustrate two thresholds, 2 h and 0 h.')}</p>
  <div class="labDial"><label for="dial${i}">${xr?T('画面回传','Frame return'):T('距离峰值','Time to peak')}</label><output for="dial${i}"></output></div>
- <input id="dial${i}" type="range" min="0" max="${xr?900:6}" step="${xr?10:.5}" value="${xr?260:2}">
+ <input id="dial${i}" type="range" min="0" max="${xr?900:3}" step="${xr?10:.5}" value="${xr?260:3}">
  <div id="result${i}" class="demoResult">${xr?`
  <div class="shirtPair"><div>${shirt}${T('你选的上衣','Selected')}</div><div>${shirt}${T('镜中画面','Mirror')}</div></div>
  <div class="delayTrack" aria-hidden="true"><i></i></div>
  <div class="dressBottom"><span aria-live="polite"></span><button data-dress>${T('再换一件','Change top')}</button></div><small></small>`:`
- <div class="phaseTabs">${[2,1,0].map(n=>`<button type="button" data-stage-hour="${n}">${phaseNames()[n]}</button>`).join('')}</div>
+ <div class="phaseTabs">${[0,1,3].map(n=>`<button type="button" data-stage-hour="${n}">${phaseNames()[phaseIndex(n)]}</button>`).join('')}</div>
  <div class="sampleList" aria-live="polite"></div>`}</div></div>`
 }
 function showChecklist(box,n){
- const k=phaseIndex(n)
- const examples=T([
-  ['峰值已到，显示现场记录','打开已保存的离线卡片','记录当前水电状态','查看家庭联络记录'],
-  ['不足 2 小时，转为最后核对','核对家庭成员联络情况','确认离线卡片可以打开','查看还有哪些条目未完成'],
-  ['还有至少 2 小时，先整理准备清单','填写住户和房间信息','核对已有物资，列出缺口','保存一份离线卡片']
- ],[
-  ['At peak · Show the status log','Open the saved offline card','Record the utility status','View family contact history'],
-  ['Under 2 hours · Final checks','Check family contact status','Confirm the offline card opens','Review unfinished items'],
-  ['At least 2 hours · Prepare','Enter room and household details','List gaps in available supplies','Save an offline card']
- ])
- const [title,...tasks]=examples[k]
+ const k=phaseIndex(n),idx=Math.round(n*2)
  const countdown=n===0?T('峰值已到','At peak'):T(n+' 小时',n+' h')
  box.querySelector('output').value=countdown
  box.querySelector('input').setAttribute('aria-valuetext',countdown+' · '+phaseNames()[k])
- box.querySelectorAll('[data-stage-hour]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.stageHour===k))
+ box.querySelectorAll('[data-stage-hour]').forEach(b=>b.setAttribute('aria-pressed',phaseIndex(+b.dataset.stageHour)===k))
  const list=box.querySelector('.sampleList')
- if(list.dataset.phase===String(k))return
- list.dataset.phase=k
- list.innerHTML=`<b>${title}</b>${tasks.map((task,j)=>`<div><span>0${j+1}</span>${task}</div>`).join('')}`
+ const rows=T([
+ ['查看本机记录','切换到现场记录','记录水电状态'],
+ ['核对未联系成员','用已核对的名单','把未确认项置顶'],
+ ['核对家庭联络','离线打开测试','查看成员联络情况'],
+ ['测试离线读取','创建离线卡','确认卡片能打开'],
+ ['保存清单','整理物资缺口','把清单保存在本机'],
+ ['筛选物资','填写住户资料','移除已经备齐的项目'],
+ ['建立清单','通用问题','按本户情况列出待办']
+ ],[
+ ['View local records','Switch to the log','Record utility status'],
+ ['Check open contacts','Use the checked list','Show unconfirmed items first'],
+ ['Check contacts','Offline test','Check contact status'],
+ ['Check offline access','Create a card','Test the saved copy'],
+ ['Save the list','List supply gaps','Store a copy locally'],
+ ['Filter supplies','Enter household details','Remove items already stocked'],
+ ['Create a list','General questions','List household-specific tasks']
+ ])[idx]
+ const reason=T(['峰值已到，记录取代准备任务。','不足 2 小时，清单转为最后核对。','至少还有 2 小时，属于准备阶段。'],['At peak, switch to logging.','Under two hours, check the saved plan.','At least two hours remain. Prepare the plan.'])[k]
+ list.innerHTML=`<b>${phaseNames()[k]} · ${rows[0]}</b><div><span>${T('之前','Before')}</span>${rows[1]}</div><div><span>${T('现在','Now')}</span>${rows[2]}</div><p>${reason}</p>`
 }
 function showDelay(box,n,play){
  const result=box.querySelector('.demoResult'),pair=result.querySelector('.shirtPair')

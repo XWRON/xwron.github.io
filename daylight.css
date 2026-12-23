@@ -137,7 +137,32 @@ html:not(.dark) #case .peek .radar{background:repeating-radial-gradient(circle,t
  #case .pWord strong{font-size:36px}
  #case .pCue{display:none}
 }
-
+#case .visual .introTask,#case .fileRoute{margin-top:16px;padding:16px 18px;border-radius:18px;background:var(--glass);text-align:left;font-size:16px;line-height:1.5}
+#case .introTask{min-height:128px}
+#case .visual .introTask p,#case .fileRoute p,#case .sampleList p{color:var(--muted);font-size:14px;line-height:1.55;margin:6px 0 0}
+#case .fileRoute span,#case .fileRoute em{display:block;margin-top:6px;font-size:14px}
+#case .fileRoute em,#case .introTask b{font-style:normal;color:var(--link);font-weight:600}
+#case .fileRoute{min-height:192px}
+#case .sampleList span{font:inherit;color:var(--muted);min-width:3.5em}
+#case .sampleList div:nth-of-type(2){font-weight:600;color:var(--accent)}
+#case .visual.sortDemo .filing{width:380px;min-width:0}
+#case .visual.sortDemo strong,#case .weatherIntro strong{font-size:clamp(23px,2.25vw,32px)}
+#case .visual .timeStops button{min-height:44px}
+@media(max-width:760px){#case .stage.lab .storyWidth{transform:none}}
+#case .cut.sign .routeState{display:block;margin:0 0 12px;font-size:14px;color:#41516a;line-height:1.5}
+#case .cut.sign .cutInner>div{background:var(--paper);color:var(--ink)}
+html.dark #case .cut.sign .routeState{color:#c9d1dd}
+@media(max-width:800px){
+ #case .visual:is(.typhoon,.sortDemo) .art{display:none}
+ #case .visual.typhoon.trying>div>small{visibility:visible}
+ #case .typhoon #clockPreview{position:static;translate:none;width:100%;margin-top:12px}
+ #case .visual:is(.typhoon,.sortDemo){padding:22px 14px;min-height:0}
+ #case .visual.sortDemo strong{margin:10px 0 18px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #case :is(.introTask,.sampleList,.fileRoute)>b,#case .fileRoute em{display:block;animation:resultIn .32s ease-out}
+ @keyframes resultIn{from{opacity:.55;transform:translateY(4px)}}
+}
 html:not(.dark) #case .jWarp{color:var(--ink);background:radial-gradient(ellipse at center,#fff,#eef2f8 72%,#f8faff)}
 html:not(.dark) #case .jWarpCore :is(small,span){color:var(--muted)}
 html:not(.dark) #case .jWarpCore strong{text-shadow:none}

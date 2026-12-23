@@ -547,7 +547,7 @@ function installCrossings(){
 // Keep the affordance on the control. Never simulate an input or change its value.
 const tutor={timer:0,seen:new WeakSet(),animations:[]}
 const groupSelector='.cut,.flowpick,.signal,.tabs,.trial,.showcase,.experiment,.visual,.archive,.fileDesk>div,.proofrow,.editor .codepane'
-const targetSelector='input[type=range],.peek,[data-node-jump],[data-source-jump],[data-test-jump],[data-screen],[data-film],[data-doc],[data-snippet],[data-flow],[data-trial],[data-feedback],[data-channel],[data-clock],[data-approve],[data-replay],.expandCode,summary'
+const targetSelector='input[type=range],.peek,[data-node-jump],[data-source-jump],[data-test-jump],[data-screen],[data-film],[data-doc],[data-snippet],[data-flow],[data-trial],[data-feedback],[data-channel],[data-sort],[data-hours],[data-stage-hour],[data-replay],.expandCode,summary'
 function clearHint(){
  clearTimeout(tutor.timer)
  for(const motion of tutor.animations)motion.cancel()
@@ -563,7 +563,7 @@ function revealControl(group,target){
  }else if(target.matches('input')){
    play(target,[{opacity:1},{opacity:.64},{opacity:1}],950)
  }else{
-   const actions=target.closest('.sign,.quickApproval,.editLine')
+   const actions=target.closest('.sign,.filing,.editLine')
    const labels=actions?actions.querySelectorAll('button:not([hidden],[data-deeper],[data-reset])'):[target.querySelector('small')||target]
    for(const label of labels)play(label,[{scale:'1'},{scale:'1.045',translate:'0 -2px',offset:.42},{scale:'1'}],990)
    if(target.matches('.peek'))play(target.querySelector('i'),[{scale:'1'},{scale:'1.035'},{scale:'1'}],1150)
