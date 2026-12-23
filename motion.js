@@ -66,7 +66,7 @@ function installPreview(plates){
    map.append(link)
    return link
  })
- let selected=-1,frame=0,touch=-1,point=0,hideTimer=0
+ let selected=-1,frame=0,finger=null,point=0,hideTimer=0
  function label(){
    map.ariaLabel=T('按图层浏览项目','Explore projects by layer')
    links.forEach((link,i)=>link.ariaLabel=projects[i].num+' · '+productName(i))
@@ -76,7 +76,7 @@ function installPreview(plates){
    caption.href=links[i].hash
    caption.firstChild.textContent=projects[i].num+'　'+productName(i)+'　↗'
    caption.lastChild.textContent=window.projectSummaries[i]
-   softReveal(caption.firstChild)
+   if(!finger)softReveal(caption.firstChild)
  }
  function wave(){
    frame=0
@@ -104,10 +104,11 @@ function installPreview(plates){
  }
  function clear(){
    clearTimeout(hideTimer)
-   touch=-1
+   finger=null
+   heroPrism.classList.remove('tracing')
    if(selected<0)return
    selected=-1
-   heroPrism.classList.remove('inspecting')
+   heroPrism.classList.remove('inspecting','tracing')
    for(const p of plates){
      p.classList.remove('raised')
      p.style.removeProperty('z-index')
@@ -122,19 +123,46 @@ function installPreview(plates){
  }
  map.addEventListener('pointermove',hover)
  map.addEventListener('pointerover',hover)
+ // Keep vertical scrolling native. Touch events stay on the first link,
+ // so sample the finger against the whole, stationary six-column hit area.
+ let blockTap=false
+ function trace(x){
+   const pos=Math.max(0,Math.min(5,(x-finger.left)*6/finger.width-.5))
+   show(Math.round(pos),pos)
+ }
  map.addEventListener('pointerdown',e=>{
-   if(e.pointerType==='mouse'){touch=-1;return}
-   const i=+e.target.dataset.index
-   touch=i===selected?-1:i
+   blockTap=false
+   if(e.pointerType==='mouse')return
+   if(!e.isPrimary){clear();return}
+   const {left,width}=map.getBoundingClientRect()
+   finger={id:e.pointerId,left,width,x:e.clientX,y:e.clientY}
+   blockTap=true
+   map.setPointerCapture(e.pointerId)
+   heroPrism.classList.add('tracing')
+   trace(e.clientX)
  })
+ map.addEventListener('pointermove',e=>{
+   if(finger?.id!==e.pointerId)return
+   const dx=Math.abs(e.clientX-finger.x),dy=Math.abs(e.clientY-finger.y)
+   if(!finger.dragging&&dy>9&&dy>dx){clear();return}
+   if(dx>4)finger.dragging=true
+   if(finger.dragging)trace(e.clientX)
+ })
+ map.addEventListener('pointerup',e=>{
+   if(finger?.id!==e.pointerId)return
+   trace(e.clientX)
+   finger=null
+   heroPrism.classList.remove('tracing')
+ })
+ map.addEventListener('pointercancel',clear)
  map.addEventListener('click',e=>{
-   if(touch>=0&&e.detail){e.preventDefault();show(touch);touch=-1}
+   if(blockTap&&e.detail){e.preventDefault();blockTap=false}
  })
  map.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))show(+e.target.dataset.index)})
  map.addEventListener('focusout',hideSoon)
  map.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideSoon()})
  caption.addEventListener('pointerenter',()=>clearTimeout(hideTimer))
- caption.addEventListener('pointerleave',hideSoon)
+ caption.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideSoon()})
  document.addEventListener('pointerdown',e=>{if(!heroPrism.contains(e.target))clear()},{passive:true})
  document.addEventListener('keydown',e=>{if(e.key==='Escape')clear()})
  function syncPicker(){

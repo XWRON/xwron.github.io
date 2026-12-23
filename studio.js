@@ -3,7 +3,11 @@ function artwork(i){
  return `<div class="art newArt" aria-hidden="true">${folder?`<div class="folio"><span></span><span></span><span></span><div>✓</div></div>`:`<div class="weather"><div class="orbit"></div><div class="paper"><small>09 / 09</small><b>${T('我的清单','My list')}</b><i></i><i></i><i></i></div></div>`}</div>`
 }
 function preview(i){
- return `<div class="visual ${projects[i].id}">${artwork(i)}<div><small>${i===4?'HACK4GOOD　/　WEB':'UGREEN　/　NAS'}</small><strong>${i===4?T('这间屋子，需要准备什么？','What fits this room?'):T('文件去哪，由你确认。','You decide what moves.')}</strong><a class="btn" href="#project-${projects[i].id}/lab">${i===4?T('试试时间轴','Try the timeline'):T('模拟一次审批','Simulate approval')}</a></div></div>`
+ if(i===5)return `<div class="visual ugreen">${artwork(i)}<div><small>UGREEN　/　ULIYA</small>
+ <strong>${T('文件去哪，由你确认。','You decide what moves.')}</strong>
+ <button class="btn" data-approve="start">${T('模拟一次审批','Simulate approval')}</button>
+ <div class="quickApproval" aria-live="polite"></div></div></div>`
+ return `<div class="visual ${projects[i].id}">${artwork(i)}<div><small>${i===4?'HACK4GOOD　/　WEB':'UGREEN　/　NAS'}</small><strong>${i===4?T('这间屋子，需要准备什么？','What fits this room?'):T('文件去哪，由你确认。','You decide what moves.')}</strong><a class="btn" href="#project-${projects[i].id}/lab">${T('试试时间轴','Try the timeline')}</a></div></div>`
 }
 const detailCache={}
 const details=()=>detailCache[lang]??=[
@@ -84,7 +88,7 @@ function chapter(p,i){
  <section class="stage implementation"><div class="storyWidth">${kicker(3)}<h3>${z[1]}</h3><div class="editor"><div class="tabs">${switches(z[6],'snippet')}</div><div class="explain" id="info${i}" aria-live="polite"></div><div id="code${i}" class="codepane"></div><p class="credit">${z[3]} · ${T('高亮行对应上方讲解','Highlighted lines match the note above')}</p></div>
  ${i===0||i===2?`<details class="archive"><summary>${i===0?T('继续阅读开源实现，试运行讨论策略','Explore the public code and try the routing function'):T('查看输出结构与内部复核字段','Explore the schema and review fields')}</summary>${engineering(i)}</details>`:''}</div></section>
  <section class="stage lab"><div class="storyWidth">${kicker(4)}<h3>${z[2]}</h3>${lab(i)}</div></section>
- <section class="stage results"><div class="storyText"><div>${kicker(5)}<h3 class="figure">${z[8]}</h3><p>${z[9]}</p><div class="proofrow">${proof}</div></div><div><h4>${i===5?T('团队分工','Team roles'):T('我的工作','My role')}</h4><ul>${d.role.map(r=>`<li>${r}</li>`).join('')}</ul><h4>${T('实际成果','Outcome')}</h4><p>${d.result}</p><p class="toolsUsed">${p.tags.join(' · ')}</p></div></div>
+ <section class="stage results">${i===5?archiveReport():''}<div class="storyText"><div>${kicker(5)}<h3 class="figure">${z[8]}</h3><p>${z[9]}</p><div class="proofrow">${proof}</div></div><div><h4>${i===5?T('团队分工','Team roles'):T('我的工作','My role')}</h4><ul>${d.role.map(r=>`<li>${r}</li>`).join('')}</ul><h4>${T('实际成果','Outcome')}</h4><p>${d.result}</p><p class="toolsUsed">${p.tags.join(' · ')}</p></div></div>
  <div class="nextLine">${i===5?`<button data-all>${T('返回作品总览','Project overview')} ↑</button><a href="mailto:xwron@outlook.com">xwron@outlook.com</a>`:`<span>${T('下一个项目','Up next')}</span><a href="#project-${projects[i+1].id}">${productName(i+1)} ↓</a>`}</div></section></article>`
 }
 function focusLine(el){
