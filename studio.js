@@ -185,7 +185,7 @@ function viewCode(i,n){
  const x=extracts[i][n]
  $('info'+i).textContent=details()[i][7][n]
  const off=Math.min(...x.lines.filter(l=>l.trim()).map(l=>l.search(/\S/)))
- $('code'+i).innerHTML=`<div class="filename"><b>${safeCode(x.file)}</b><span>L${x.a}–${x.a+x.lines.length-1}</span><button type="button" class="expandCode" aria-expanded="false">${T('展开片段','Expand')}</button></div><pre tabindex="0" aria-label="${safeCode(x.fn)}"><code>${x.lines.map((s,k)=>`<span class="line ${k+x.a>=x.lo&&k+x.a<=x.hi?'targetline':''}"><i>${x.a+k}</i><span>${safeCode(s.slice(off)).replace(/("[^"]*"|'[^']*')/g,'<b>$1</b>')}</span></span>`).join('')}</code></pre>`
+ $('code'+i).innerHTML=`<div class="filename"><b>${safeCode(x.file)}</b><span>L${x.a}–${x.a+x.lines.length-1}</span><button type="button" class="expandCode" aria-expanded="false">${T('展开片段','Expand')}</button></div><pre tabindex="0" aria-label="${safeCode(x.fn.replace(/^步骤 /,T('步骤 ','Steps ')))}"><code>${x.lines.map((s,k)=>`<span class="line ${k+x.a>=x.lo&&k+x.a<=x.hi?'targetline':''}"><i>${x.a+k}</i><span>${safeCode(s.slice(off)).replace(/("[^"]*"|'[^']*')/g,'<b>$1</b>')}</span></span>`).join('')}</code></pre>`
  if(caseBox.open)focusLine($('code'+i))
 }
 const choices=()=>[

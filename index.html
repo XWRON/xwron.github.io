@@ -1,5 +1,17 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><script>try{if(localStorage.getItem('xwron.theme')==='dark')document.documentElement.classList.add('dark')}catch{}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/svg+xml" href="pearl.svg?v=shell"><title>袁乐晗 XWRON · AI 应用与 Agent 开发作品集</title><meta name="description" content="袁乐晗的 AI 项目作品集。六个项目，从交互演示到真实源码。探索多模型圆桌、SIDO 试衣、公益反馈、七平台改写、台风清单和 NAS 归档。">
+<html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="canonical" href="https://xwron.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://xwron.github.io/">
+<meta property="og:title" content="袁乐晗 XWRON · AI 应用与 Agent 开发作品集">
+<meta property="og:description" content="从多模型圆桌到 XR 试衣，体验六个项目，查看设计思路、源码节选与实际成果。">
+<meta property="og:image" content="https://xwron.github.io/portfolio.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="袁乐晗 XWRON · 六层珍珠母贝 X 标志">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{if(localStorage.getItem('xwron.theme')==='dark')document.documentElement.classList.add('dark')}catch{}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/svg+xml" href="pearl.svg?v=shell"><title>袁乐晗 XWRON · AI 应用与 Agent 开发作品集</title><meta name="description" content="袁乐晗的 AI 项目作品集。六个项目，从交互演示到真实源码。探索多模型圆桌、SIDO 试衣、公益反馈、七平台改写、台风清单和 NAS 归档。">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#171719;--muted:#64646b;--soft:#f5f5f7;--line:#0002;--link:#0668ce;--a:#0673e6;--glass:#ffffffc9;--pad:max(6vw,(100vw - 1200px)/2);--ease:cubic-bezier(.22,.74,.24,1)}
 :root.dark{color-scheme:dark;--bg:#090a10;--ink:#fafafa;--muted:#b0b1ba;--soft:#16171f;--line:#fff3;--glass:#0b0c13c9;--link:#70b9ff}
@@ -144,7 +156,8 @@ function tiles(){
  update()
 }
 function render(){
- root.lang=T('zh-CN','en');document.title=T('袁乐晗 XWRON · AI 项目作品集','XWRON · AI Portfolio')
+ root.lang=T('zh-CN','en');document.title=T('袁乐晗 XWRON · AI 应用与 Agent 开发作品集','XWRON · AI Portfolio')
+ document.querySelector('#home .down').ariaLabel=T('作品总览','All projects')
  document.querySelectorAll('[data-en]').forEach(el=>{if(!el.dataset.zh)el.dataset.zh=el.innerHTML;el.innerHTML=T(el.dataset.zh,el.dataset.en)})
  $('lang').textContent=T('EN','中文');$('lang').ariaLabel=T('Switch to English','切换为中文');$('menu').ariaLabel=T('菜单','Menu');$('zoom').ariaLabel=T('缩放','Zoom')
  document.querySelectorAll('.close').forEach(b=>{b.innerHTML=svg('M6 6l12 12M6 18 18 6');b.ariaLabel=T('关闭','Close')})
@@ -249,7 +262,7 @@ function simulate(n){
  const r=nextDiscussion({round:[1,2,2,3][n],maxRounds:3,participantIds:['A','B','C'],interjection:n===2?{target:'B'}:null,synthesisParticipantId:'C',evidence:['turn A','turn B']})
  $('outcome').textContent=T('参与者 ','Participants ')+r.participantIds.join(' · ')+'　 /　'+T('上下文 ','Context ')+r.contextMode+'　 /　'+T('引用发言 ','Prior turns ')+r.evidence.length
 }
-</script><script src="extracts.js"></script><script src="studio.js?v=focus4"></script><script>
+</script><script src="extracts.js"></script><script src="studio.js?v=release1"></script><script>
 const picker=$('choose'), pop=$('projectMenu'), rail=$('chapters'), bar=caseBox.querySelector('.tourbar')
 let chapterIndex=0,queued=false,stageTops=[],tourTop=0,tourLength=1,visibleProject=-1,visibleStep=-1
 let tourLocale='',renderedProject=-1,geometryDirty=true,focusObserver,animation
@@ -494,7 +507,17 @@ function route(play=false,origin=null){
 caseBox.addEventListener('click',e=>{
  let b=e.target.closest('button');if(!b)return
  if(b.hasAttribute('data-all'))return backOverview()
- if(b.hasAttribute('data-replay')){media(1);$('demo').scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'});$('demo').play().catch(()=>{});return}
+ if(b.hasAttribute('data-replay')){
+  // Finish navigation before playback. Intermediate chapters pause offscreen media.
+  jump(1,0,true)
+  const video=$('demo')
+  video.scrollIntoView({block:'center',behavior:'instant'})
+  media(1)
+  softReveal(video)
+  if(e.detail===0)video.focus({preventScroll:true})
+  video.play().catch(()=>{})
+  return
+ }
  if(b.dataset.ch!=null)return jump(activeIndex,Number(b.dataset.ch))
  for(let key of ['feedback','channel','file0','file3','scenario']){
   if(b.dataset[key]==null)continue
