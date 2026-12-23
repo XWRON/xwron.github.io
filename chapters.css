@@ -80,13 +80,13 @@
 .folder b,.folder em{position:absolute;inset:8px;background:#dae3ef;border-radius:8px;color:#141722;padding-top:10px;translate:0 calc(-36% * var(--on))}
 .folder em{inset:0;background:var(--paper);border:var(--wire);translate:none;transform-origin:bottom;transform:rotateX(calc(-8deg - var(--a)*48deg));rotate:x calc(-43deg * var(--on))}
 
-.tracing .plate{transition:translate .145s ease-out,scale .18s ease-out}
-.tracing .plate img{transition:none}
+.unfold .plate{transition:none}
+#home .object .plate img{transition:none;filter:brightness(var(--shine,1))!important}
 .xPick{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @media(pointer:coarse){
  .inspecting .xCaption{border-radius:18px;padding:10px;background:#111522ef;color:#fff;border:1px solid #ffffff20}
  .inspecting .xCaption strong{color:#fff}
- .inspecting .plate.raised img{filter:brightness(1.95)!important}
+
 }
 .cut{--travel:calc(var(--t) - .5);font-size:clamp(16px,1.7vw,24px);text-align:center}
 .cutInner{align-content:center;gap:24px}
@@ -252,3 +252,26 @@
  #case .visual.ugreen>div:last-child{min-height:185px}
 }
 @media(prefers-reduced-motion:reduce){.tracing .plate{transition:none}}
+#case .visual.typhoon{background:radial-gradient(ellipse at 20% 16%,#253945,transparent 70%),#111720;color:#f5f7fd;border:1px solid #bfdcee29}
+.weatherIntro{width:345px;min-width:0}
+#case .weatherIntro strong{margin:10px 0 18px}
+.weatherIntro small{color:#b3c8d6}
+#clockPreview{margin-top:16px;text-align:left}
+#clockPreview label{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+#clockPreview input{display:block;width:100%;margin:0;height:42px;accent-color:#b5dae9;cursor:ew-resize}
+#clockPreview small{display:block;margin-top:10px;font-size:13px}
+.timeStops{display:flex;gap:4px;border-radius:14px;background:#ffffff0a;padding:3px}
+.timeStops button{flex:1;padding:0 3px;height:40px;font-size:14px;border-radius:12px;color:#b6c6d6;cursor:pointer}
+.timeStops [aria-pressed=true]{background:#d6e8f4;color:#10151d}
+#case .trying .orbit{animation:none;rotate:calc(var(--hours)*50deg)}
+#case .trying .paper{transform:rotate(calc((var(--hours) - 3)*3deg));transition-duration:.28s}
+@media(max-width:800px){
+ #case .visual.typhoon .art{height:170px;transform:scale(.65)}
+ #case .visual.typhoon{position:relative}
+ #case .visual.typhoon.trying .art{visibility:hidden}
+ #case #clockPreview{position:absolute;top:25px;left:50%;translate:-50% 0;width:min(88%,335px);margin:0}
+ #case .visual.typhoon strong{font-size:23px}
+ #case .visual.typhoon.trying>div>small{visibility:hidden}
+ #case .weatherIntro{width:min(100%,335px)}
+}
+@media(prefers-reduced-motion:reduce){#case .trying .paper{transition:none}}

@@ -76,44 +76,65 @@ function installPreview(plates){
    caption.href=links[i].hash
    caption.firstChild.textContent=projects[i].num+'　'+productName(i)+'　↗'
    caption.lastChild.textContent=window.projectSummaries[i]
-   if(!finger)softReveal(caption.firstChild)
  }
- function wave(){
+ // Two time-based low-pass stages keep the crest and the trailing layers
+ // continuous across project boundaries, even when pointer samples skip links.
+ let crest=0,lead=0,last=0
+ const layers=plates.map(()=>({lift:0,spread:0}))
+ function wave(now){
    frame=0
-   const i=selected
-   if(i<0)return
+   const active=selected>=0
+   const dt=last?Math.min(50,now-last):16
+   last=now
+   const ease=ms=>1-Math.exp(-dt/ms)
+   lead+=(point-lead)*ease(34)
+   crest+=(lead-crest)*ease(42)
+   let moving=active&&Math.abs(crest-point)>.001
    plates.forEach((p,k)=>{
-     const d=k-point,f=Math.exp(-d*d*.65)
-     const x=(k-2.5)*6.4+Math.tanh(d)*3.2
-     p.style.setProperty('--dx',x.toFixed(2)+'%')
-     p.style.setProperty('--dy',(4-11*f-(k===i?6:0)).toFixed(2)+'%')
-     p.style.setProperty('--zoom',k===i?'.82':'.69')
-     p.style.zIndex=k===i?'9':String(6-Math.abs(k-i))
-     p.classList.toggle('raised',k===i)
+     const state=layers[k],d=k-crest
+     const weight=active?Math.exp(-.6*d*d):0
+     const outward=active?1:0
+     state.lift+=(weight-state.lift)*ease(active?42:112)
+     state.spread+=(outward-state.spread)*ease((active?76:100)+Math.abs(d)*9)
+     const f=state.lift,s=state.spread
+     moving||=Math.abs(f-weight)>.001||Math.abs(s-outward)>.001
+     p.style.setProperty('--dx',((k-2.5)*5.8*s+Math.tanh(d)*3*s).toFixed(3)+'%')
+     p.style.setProperty('--dy',(3*s-15*f).toFixed(3)+'%')
+     p.style.setProperty('--zoom',(1-.285*s+.12*f).toFixed(4))
+     p.style.setProperty('--shine',(1-.16*s+.94*f).toFixed(3))
+   })
+   if(moving)frame=requestAnimationFrame(wave)
+   else{
+     last=0
+     if(!active)resetWave()
+   }
+ }
+ function resetWave(){
+   cancelAnimationFrame(frame)
+   frame=last=0
+   plates.forEach((p,k)=>{
+     layers[k].lift=layers[k].spread=0
+     for(const prop of ['--dx','--dy','--zoom','--shine'])p.style.removeProperty(prop)
    })
  }
  function show(i,position=i){
    clearTimeout(hideTimer)
    if(scrollY>4||caseBox.open||viewer.open||glideFrame)return
+   if(selected<0&&!frame)crest=lead=i
    if(i!==selected){
      selected=i;describe(i)
      heroPrism.classList.add('inspecting')
    }
-   point=position
-   if(!frame)frame=requestAnimationFrame(wave)
+   point=Math.min(5,Math.max(0,position))
+   if(!frame&&!reduce.matches)frame=requestAnimationFrame(wave)
  }
  function clear(){
    clearTimeout(hideTimer)
    finger=null
-   heroPrism.classList.remove('tracing')
-   if(selected<0)return
+   heroPrism.classList.remove('tracing','inspecting')
    selected=-1
-   heroPrism.classList.remove('inspecting','tracing')
-   for(const p of plates){
-     p.classList.remove('raised')
-     p.style.removeProperty('z-index')
-     for(const prop of ['--dx','--dy','--zoom'])p.style.removeProperty(prop)
-   }
+   if(reduce.matches||caseBox.open)resetWave()
+   else if(!frame&&layers[0].spread>0)frame=requestAnimationFrame(wave)
  }
  function hideSoon(){hideTimer=setTimeout(clear,105)}
  function hover(e){
@@ -151,6 +172,7 @@ function installPreview(plates){
  map.addEventListener('pointerup',e=>{
    if(finger?.id!==e.pointerId)return
    trace(e.clientX)
+   if(selected>=0)point=selected
    finger=null
    heroPrism.classList.remove('tracing')
  })

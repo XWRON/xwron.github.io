@@ -7,8 +7,46 @@ function preview(i){
  <strong>${T('文件去哪，由你确认。','You decide what moves.')}</strong>
  <button class="btn" data-approve="start">${T('模拟一次审批','Simulate approval')}</button>
  <div class="quickApproval" aria-live="polite"></div></div></div>`
- return `<div class="visual ${projects[i].id}">${artwork(i)}<div><small>${i===4?'HACK4GOOD　/　WEB':'UGREEN　/　NAS'}</small><strong>${i===4?T('这间屋子，需要准备什么？','What fits this room?'):T('文件去哪，由你确认。','You decide what moves.')}</strong><a class="btn" href="#project-${projects[i].id}/lab">${T('试试时间轴','Try the timeline')}</a></div></div>`
+ return `<div class="visual typhoon">${artwork(i)}<div class="weatherIntro">
+ <small>HACK4GOOD　/　WEB</small>
+ <strong>${T('这间屋子，需要准备什么？','What fits this room?')}</strong>
+ <button type="button" class="btn" data-clock aria-expanded="false" aria-controls="clockPreview">${T('试试时间轴','Try the timeline')}</button>
+ <div id="clockPreview" hidden>
+ <label for="hoursPreview">${T('距离峰值','Time to peak')}<output for="hoursPreview"></output></label>
+ <input id="hoursPreview" type="range" min="0" max="6" step="0.5" value="2">
+ <div class="timeStops">${phaseNames().map((name,n)=>`<button type="button" data-hours="${n}">${name}</button>`).join('')}</div>
+ <small>${T('时间分段演示 · 非实时预警','Prototype only · No live warnings')}</small>
+ </div></div></div>`
 }
+function phaseIndex(n){return n<=0?0:n<2?1:2}
+function phaseNames(){return T(['进行中','临近','准备'],['During','Near','Prepare'])}
+function drawPreview(input){
+ const box=input.closest('.visual'),n=Number(input.value),phase=phaseNames()[phaseIndex(n)]
+ box.querySelector('output').textContent=n+' h · '+phase
+ box.querySelectorAll('[data-hours]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.hours)===phaseIndex(n)))
+ box.style.setProperty('--hours',n)
+ box.querySelector('.paper small').textContent=n+' h'
+ box.querySelector('.paper b').textContent=phase
+ input.setAttribute('aria-valuetext',n+' h · '+phase)
+}
+$('body').addEventListener('click',e=>{
+ const b=e.target.closest('[data-clock],[data-hours]')
+ if(!b)return
+ const box=b.closest('.visual'),panel=box.querySelector('#clockPreview'),input=panel.querySelector('input')
+ if(b.hasAttribute('data-clock')){
+   panel.hidden=!panel.hidden
+   box.classList.toggle('trying',!panel.hidden)
+   b.setAttribute('aria-expanded',!panel.hidden)
+   b.textContent=panel.hidden?T('试试时间轴','Try the timeline'):T('收起时间轴','Close timeline')
+   if(panel.hidden){
+     box.querySelector('.paper small').textContent='09 / 09'
+     box.querySelector('.paper b').textContent=T('我的清单','My list')
+     return
+   }
+ }else input.value=b.dataset.hours
+ drawPreview(input)
+})
+$('body').addEventListener('input',e=>{if(e.target.id==='hoursPreview')drawPreview(e.target)})
 const detailCache={}
 const details=()=>detailCache[lang]??=[
  [
@@ -159,7 +197,7 @@ function calculate(i,n){
   metric=bad?T('退回核对','Check again'):T('进入人工复核','Ready for review')
   text=[T('四项示例检查均通过，发送权依然留给审核人。','All four checks pass. The reviewer still owns the send action.'),T('草稿已经生成，但缺少免责声明。生成状态与检查结果必须分开读取。','A draft exists, but the disclaimer is missing. Check both status fields.'),T('英文改写增加了来源不明的主张。先向原作者核实，不能直接发布。','The translation adds a claim with unclear provenance. Check the source before publishing.')][n]
  }else if(i===4){
-  const stage=n<=0?2:n<2?1:0
+  const stage=2-phaseIndex(n)
   metric=n+' h';cells=['≥ 2 h','0 < h < 2','≤ 0 h'].map((s,j)=>j===stage?'● '+s:s)
   text=[T('准备阶段。恰好 2 小时仍落在这一区间。','Preparation includes exactly two hours.'),T('临近阶段。数值大于 0 且小于 2。','Imminent when strictly between zero and two.'),T('进行阶段。提前量到达 0 后切换。','During the event from zero onward.')][stage]+T(' 仅展示规则分段，不提供实时预警。',' Prototype logic only. No live warnings.')
  }else{
