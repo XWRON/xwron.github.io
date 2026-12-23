@@ -275,3 +275,27 @@
  #case .weatherIntro{width:min(100%,335px)}
 }
 @media(prefers-reduced-motion:reduce){#case .trying .paper{transition:none}}
+#case .liveLab{max-width:760px;margin-inline:auto;padding:clamp(16px,3vw,34px);border:1px solid #ffffff0e}
+.liveLab .playhead{margin-bottom:10px}
+#case .liveLab .labGuide{font-size:clamp(15px,1.4vw,18px);line-height:1.55;margin:0 0 16px;color:var(--ink)}
+.liveLab .labDial,.dressBottom{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+.labDial output{font-variant-numeric:tabular-nums;font-weight:650;color:var(--accent)}
+#case .liveLab input{height:38px;margin:0 0 6px}
+.shirtPair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shirtPair>div{display:grid;justify-items:center;gap:8px;font-size:14px;background:radial-gradient(ellipse at 50% 38%,#343649,#101117);color:#e8e9f5;padding:14px 0 12px;border-radius:16px}
+.shirtPair>div+div{box-shadow:inset 0 0 0 1px #aeb9dd40;background:linear-gradient(120deg,#ffffff03,#c7d0f01a 44%,transparent 45%),#171925}
+#case .shirtPair svg{width:min(78%,16svh,158px);height:auto;stroke:none;color:#b6cffd;filter:drop-shadow(0 6px 7px #0004)}
+#case .shirtPair [data-look="1"] svg{color:#f1ab84}
+.delayTrack{height:3px;border-radius:4px;background:#ffffff1a;margin:14px 0;overflow:hidden}
+.delayTrack i{display:block;height:100%;background:var(--tone);transform-origin:left}
+.dressBottom button,.phaseTabs button{font-size:14px;border-radius:22px;min-height:42px;cursor:pointer;color:var(--ink);padding:0 14px}
+.dressBottom button{flex:none;background:#d8dbf3;color:#111525}
+.demoResult>small{display:block;font-size:13px;margin-top:9px;color:var(--muted);line-height:1.45}
+.phaseTabs{display:flex;gap:5px;padding:4px;border-radius:24px;background:var(--bg)}
+.phaseTabs button{flex:1;padding:0 4px}
+.phaseTabs button[aria-pressed=true]{background:#c5dfee;color:#132335}
+.sampleList{margin-top:15px;font-size:15px;line-height:1.5}
+.sampleList b{display:block;color:var(--accent);margin-bottom:6px}
+.sampleList div{display:flex;align-items:center;gap:12px;min-height:39px;border-top:1px solid var(--line);padding-block:6px}
+.sampleList span{font:13px monospace;color:var(--muted)}
+@media(max-width:500px){#case .lab:has(.liveLab) h3{font-size:clamp(24px,6.7vw,32px);margin-bottom:16px}.liveLab .playhead small{font-size:12px}.dressBottom span{font-size:14px}}

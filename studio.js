@@ -62,7 +62,7 @@ const details=()=>detailCache[lang]??=[
  [
  T('从相机到头显，一帧的旅程。','Follow a frame to the headset.'),
  T('发出换装请求，画面何时变化？','When does the outfit change?'),
- T('分开看两段等待。','Separate two kinds of delay.'),
+ T('换件上衣，镜子跟得上吗？','Can the mirror keep up?'),
  T('关联工程 Xmax · 团队 C# 节选，未核对比赛现场构建版本','Related Xmax C# project · Event build not verified'),
  T(['镜面采集','像素处理','更新服装','画面回传'],['Capture','Pixels','Outfit','Return']),
  T(['在编辑器使用网络摄像头，在 Quest 3 上改用透视相机。','按目标尺寸居中裁切、处理行序，再带上微秒时间戳推送 RGBA 帧。','从服装目录取提示词和图片地址，在现有会话中更新第三方 Xmax 生成条件。','通过 RTC 接收视频。Unity 展示返图，诊断模块对亮度网格采样。动作也会改变亮度，画面变化只是一条线索。'],['Use a webcam in the editor and a passthrough camera on Quest 3.','Crop to the center, orient the rows and timestamp the RGBA frame.','Pass the catalog prompt and image URL to the existing third-party Xmax session.','Unity displays RTC video. Sampling brightness helps diagnose changes, but movement can also trigger a difference.']),
@@ -92,7 +92,7 @@ const details=()=>detailCache[lang]??=[
  [
  T('一张清单，如何因人而变？','How a checklist adapts.'),
  T('哪些条目应该消失？','Which items should disappear?'),
- T('拖动时间，观察阶段。','Move through time.'),
+ T('台风临近，清单怎么变？','How does the checklist change?'),
  T('个人项目 · rules.js','Solo project · rules.js'),
  T(['问卷','时间分段','规则匹配','离线卡片'],['Questions','Timing','Match','Card']),
  T(['九道题记录居住条件。遇到冲突的多选答案，先保留排他项。','有精确提前量时用数值判断。缺少数值时依次查问卷和预警等级。','先过滤预警等级，再处理必要条件和排除条件。缺口为零时跳过补给条目。','生成可打印的个性化卡片。离线版本也能打开，规则与数据单独维护。'],['Nine questions capture the room. Exclusive options take precedence.','Prefer a numeric lead time, then questionnaire answers, then the warning level.','Filter by warning level, inclusion, exclusion and supply gaps.','Print a personal card or open the offline version. Data and logic are separate.']),
@@ -169,12 +169,17 @@ const choices=()=>[
  T(['完整草稿','漏免责声明','授权不明'],['Complete','No disclaimer','Unclear consent']),[],
  T(['等待审批','批准移动','拒绝移动'],['Pending','Approve','Decline'])]
 function lab(i){
- const range=i===1||i===4
+ if(i===1||i===4)return liveExperiment(i)
  return `<div class="experiment"><div class="playhead"><small>${T('交互模拟 · 虚构数据','Simulation · Fictional data')}</small><button data-reset>${T('重置','Reset')} ↺</button></div>
- ${range?`<label>${i===1?T('模拟画面回传耗时','Simulated return time'):T('距离峰值','Time to peak')}<input type="range" min="0" max="${i===1?900:6}" step="${i===1?10:0.5}" value="${i===1?260:2}"></label>`:switches(choices()[i],'trial')}
+ ${switches(choices()[i],'trial')}
  <div id="result${i}" aria-live="polite" class="labresult"></div></div>`
 }
-function calculate(i,n){
+function calculate(i,n,play=true){
+ if(i===1||i===4){
+   const box=$('result'+i)?.closest('.experiment')
+   if(box)i===1?showDelay(box,n,play):showChecklist(box,n)
+   return
+ }
  chooseOption(i,'trial',n)
  let metric,text,cells,bad=false
  if(i===0){
@@ -184,10 +189,6 @@ function calculate(i,n){
   cells=[1,2,3,4,5].map(k=>seq.includes(k)?'0'+k:'×')
   metric=bad?T('缺少事件 03','Event 03 missing'):T('5 个事件完整','5 events present')
   text=[T('从 01 到 05 都有记录，重放位置与内存一致。','All five events reach the in-memory position.'),T('虽然 05 已经写入，03 仍然缺失。保持降级，避免错误地宣布恢复。','Event 05 was written, but 03 is missing. Stay in degraded mode.'),T('补齐 03，重放至 05，健康状态也已保存。此时才发出恢复通知。','Restore 03, replay to 05 and save health before announcing recovery.')][n]
- }else if(i===1){
-  metric=(80+n)+' ms'
-  cells=['80 ms','+ '+n+' ms','= '+metric]
-  text=T('固定 80 ms 发送信令，再加上模拟回传时间。这是简化的时序示例，不代表头显实测延迟。','A fixed 80 ms for signaling plus simulated return time. Illustrative only, not device measurements.')
  }else if(i===2){
   bad=n!==0;metric=[T('待人工审核','Review pending'),T('文案不一致','Copy mismatch'),T('暂停生成','Generation paused')][n]
   cells=n===2?['ID · A','≠','ID · B']:[T('正文 12 人','Copy 12'),n?'≠':'=',T('配图 ','Image ')+(n?21:12)+T(' 人','')]
@@ -196,10 +197,6 @@ function calculate(i,n){
   bad=n!==0;cells=['draft_ready',bad?'×':'✓','passed = '+!bad]
   metric=bad?T('退回核对','Check again'):T('进入人工复核','Ready for review')
   text=[T('四项示例检查均通过，发送权依然留给审核人。','All four checks pass. The reviewer still owns the send action.'),T('草稿已经生成，但缺少免责声明。生成状态与检查结果必须分开读取。','A draft exists, but the disclaimer is missing. Check both status fields.'),T('英文改写增加了来源不明的主张。先向原作者核实，不能直接发布。','The translation adds a claim with unclear provenance. Check the source before publishing.')][n]
- }else if(i===4){
-  const stage=2-phaseIndex(n)
-  metric=n+' h';cells=['≥ 2 h','0 < h < 2','≤ 0 h'].map((s,j)=>j===stage?'● '+s:s)
-  text=[T('准备阶段。恰好 2 小时仍落在这一区间。','Preparation includes exactly two hours.'),T('临近阶段。数值大于 0 且小于 2。','Imminent when strictly between zero and two.'),T('进行阶段。提前量到达 0 后切换。','During the event from zero onward.')][stage]+T(' 仅展示规则分段，不提供实时预警。',' Prototype logic only. No live warnings.')
  }else{
   bad=n===2;cells=T(['已查重','已确认',['待审批','已核验','已拒绝'][n]],['Scanned','Confirmed',['Pending','Verified','Declined'][n]])
   metric=T(['等待批准','已归档 1 份','移动 0 份'],['Pending approval','1 file archived','0 files moved'])[n]
@@ -207,12 +204,12 @@ function calculate(i,n){
  }
  const el=$('result'+i)
  el.classList.toggle('bad',bad)
- el.innerHTML=`<div class="labgraphic">${labGraphic(i,n)}<div class="cellrow">${cells.map(c=>`<span>${c}</span>`).join('')}</div></div><div><strong>${metric}</strong><p>${text}</p></div>`
+ el.innerHTML=`<div class="labgraphic"><div class="cellrow">${cells.map(c=>`<span>${c}</span>`).join('')}</div></div><div><strong>${metric}</strong><p>${text}</p></div>`
 }
 function resetLab(i){
  const slider=$('body').querySelector('.story[data-project="'+i+'"] .experiment input[type=range]')
  if(slider)slider.value=slider.defaultValue
- calculate(i,slider?Number(slider.value):0)
+ calculate(i,slider?Number(slider.value):0,false)
 }
 function setupStudio(){
 
@@ -477,8 +474,74 @@ function flowArt(i){
  const icons=['users bubble db check','camera pixels shirt eye','db doc shield users','doc pixels shield check','bubble clock check doc','folder doc shield check'][i].split(' ')
  return icons.map((name,j)=>`<button class="flowNode" data-flow="${j}" aria-label="${details()[i][4][j]}">${svg(paths[name])}</button>`).join('')
 }
-function labGraphic(i,n){
- if(i===1)return `<div class="timing" aria-hidden="true"><i></i><b style="width:${n/9.8}%"></b></div>`
- if(i===4)return `<svg class="windgraph" viewBox="0 0 300 82" aria-hidden="true"><path d="M0 74H300M100 10V74" stroke="currentColor" stroke-dasharray="3 5" opacity=".35" fill="none"/><path d="M0 10 Q150 74 300 74" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="${n*50}" cy="${74-64*(1-n/6)**2}" r="6" fill="currentColor"/></svg>`
- return ''
+function liveExperiment(i){
+ const xr=i===1
+ const shirt=`<svg viewBox="0 0 124 108" aria-hidden="true"><path fill="#ffffff38" d="M40 9Q62 21 84 9L62 36Z"/>
+ <path fill="currentColor" d="M42 6Q62 31 82 6L103 15 122 40 103 54 94 42 96 99Q62 105 28 99L30 42 21 54 2 40 21 15Z"/>
+ <path fill="#0003" d="M30 42L36 83 28 99ZM94 42L86 84 96 99ZM42 6Q62 32 82 6L86 8Q62 40 38 8Z"/>
+ <path stroke="#ffffff85" fill="none" d="M5 37L24 50M100 50L119 37M29 94Q62 99 95 94"/>
+ <path stroke="#242b48" stroke-width="3" d="M73 34l9 10m0-10-9 10"/></svg>`
+ return `<div class="experiment liveLab">
+ <div class="playhead"><small>${xr?T('换装模拟 · 非头显实测','Illustration · Not device data'):T('示例清单 · 非实时预警','Sample list · No live alerts')}</small><button data-reset>${T('重置','Reset')} ↺</button></div>
+ <p class="labGuide">${xr?T('向右拖，延长回传时间。左边先换衣，看看镜子晚多久跟上。','Drag right to slow the return. The left changes first. Watch the mirror catch up.'):T('向左拖到峰值。试试从 2 小时滑到 1 小时，看看清单换了哪几项。','Drag left toward the peak. Compare the checklist at two hours and one hour.')}</p>
+ <div class="labDial"><label for="dial${i}">${xr?T('画面回传','Frame return'):T('距离峰值','Time to peak')}</label><output for="dial${i}"></output></div>
+ <input id="dial${i}" type="range" min="0" max="${xr?900:6}" step="${xr?10:.5}" value="${xr?260:2}">
+ <div id="result${i}" class="demoResult">${xr?`
+ <div class="shirtPair"><div>${shirt}${T('你选的上衣','Selected')}</div><div>${shirt}${T('镜中画面','Mirror')}</div></div>
+ <div class="delayTrack" aria-hidden="true"><i></i></div>
+ <div class="dressBottom"><span aria-live="polite"></span><button data-dress>${T('再换一件','Change top')}</button></div><small></small>`:`
+ <div class="phaseTabs">${[2,1,0].map(n=>`<button type="button" data-stage-hour="${n}">${phaseNames()[n]}</button>`).join('')}</div>
+ <div class="sampleList" aria-live="polite"></div>`}</div></div>`
 }
+function showChecklist(box,n){
+ const k=phaseIndex(n)
+ const examples=T([
+  ['峰值已到，显示现场记录','打开已保存的离线卡片','记录当前水电状态','查看家庭联络记录'],
+  ['不足 2 小时，转为最后核对','核对家庭成员联络情况','确认离线卡片可以打开','查看还有哪些条目未完成'],
+  ['还有至少 2 小时，先整理准备清单','填写住户和房间信息','核对已有物资，列出缺口','保存一份离线卡片']
+ ],[
+  ['At peak · Show the status log','Open the saved offline card','Record the utility status','View family contact history'],
+  ['Under 2 hours · Final checks','Check family contact status','Confirm the offline card opens','Review unfinished items'],
+  ['At least 2 hours · Prepare','Enter room and household details','List gaps in available supplies','Save an offline card']
+ ])
+ const [title,...tasks]=examples[k]
+ const countdown=n===0?T('峰值已到','At peak'):T(n+' 小时',n+' h')
+ box.querySelector('output').value=countdown
+ box.querySelector('input').setAttribute('aria-valuetext',countdown+' · '+phaseNames()[k])
+ box.querySelectorAll('[data-stage-hour]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.stageHour===k))
+ const list=box.querySelector('.sampleList')
+ if(list.dataset.phase===String(k))return
+ list.dataset.phase=k
+ list.innerHTML=`<b>${title}</b>${tasks.map((task,j)=>`<div><span>0${j+1}</span>${task}</div>`).join('')}`
+}
+function showDelay(box,n,play){
+ const result=box.querySelector('.demoResult'),pair=result.querySelector('.shirtPair')
+ const [pick,mirror]=pair.children,bar=result.querySelector('.delayTrack i')
+ const total=n+80
+ clearTimeout(result.pending)
+ result.progress?.cancel()
+ box.querySelector('output').value=n+' ms'
+ box.querySelector('input').setAttribute('aria-valuetext',n+' ms')
+ result.querySelector('small').textContent=T('发送指令 80 ms + 回传 '+n+' ms = 等待 '+total+' ms','Send 80 ms + return '+n+' ms = '+total+' ms')
+ const status=result.querySelector('.dressBottom span')
+ const finish=()=>{
+   mirror.dataset.look=pick.dataset.look
+   status.textContent=T('镜子跟上了 · ','In sync · ')+total+' ms'
+ }
+ if(!play){
+   pick.dataset.look=mirror.dataset.look='0'
+   status.textContent=T('换一件，试试 '+total+' ms 的等待。','Try a '+total+' ms wait.')
+   return
+ }
+ pick.dataset.look=mirror.dataset.look==='0'?'1':'0'
+ status.textContent=T('镜中还是上一件…','Previous outfit…')
+ if(!reduce.matches)result.progress=bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:total})
+ result.pending=setTimeout(finish,total)
+}
+$('body').addEventListener('click',e=>{
+ const button=e.target.closest('[data-dress],[data-stage-hour]')
+ if(!button)return
+ const box=button.closest('.experiment'),slider=box.querySelector('input')
+ if(button.hasAttribute('data-dress'))showDelay(box,+slider.value,true)
+ else{slider.value=button.dataset.stageHour;showChecklist(box,+slider.value)}
+})
