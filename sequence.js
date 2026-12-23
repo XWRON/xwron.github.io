@@ -66,7 +66,7 @@
    const head=awards.querySelector('.heading')
    run(head,topOf(head)-h,topOf(head)-h*.62,[{opacity:.15,transform:'translateX(7vw)'},{opacity:1,transform:'none'}])
    for(const [i,card] of Array.from(proofs.children).entries()){
-     const side=i-1,shift=mobile?18+i*9:-side*78
+     const side=(i-(proofs.children.length-1)/2)*2/(proofs.children.length-1),shift=mobile?18+i*9:-side*78
      run(card,first-h+.01,first-h*.48,[
        {opacity:.2,transform:'perspective(1200px) translate3d('+shift+'%,4%,-290px) rotateZ('+(-side*12)+'deg) rotateY('+(side*32)+'deg)'},
        {opacity:.94,transform:'perspective(1200px) translate3d('+(shift*.42)+'%,1%,-95px) rotateZ('+(-side*6)+'deg) rotateY('+(side*13)+'deg)',offset:.49},

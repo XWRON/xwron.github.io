@@ -181,7 +181,20 @@ html:not(.dark) #grid .card.xr{color:#fff}
 html:not(.dark) #grid .card:not(.xr){background:linear-gradient(130deg,#fafafa,#f5f5f7 78%,#f1f2f5)}
 #case .appearance svg{display:block}
 @media(max-width:380px){#case .tourline #choose{font-size:13px}}
-
+#proofs .award figure{width:100%;min-width:0}
+#proofs .award img{height:auto;width:auto;max-width:100%;object-fit:contain}
+#proofs .award .label{gap:6px}
+#proofs .award .plus{flex:none}
+@media(min-width:701px){
+ #proofs{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+ #proofs .award{padding:clamp(14px,1.45vw,22px)}
+ #proofs .award figure{height:clamp(165px,16vw,242px)}
+ #proofs .award img{max-height:clamp(165px,16vw,242px)}
+ #proofs .award strong{font-size:clamp(17px,1.4vw,22px)}
+}
+@media(min-width:701px) and (max-width:999px){
+ #proofs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @property --split{syntax:"<percentage>";inherits:true;initial-value:50%}
 #case .cut .peek small{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;min-height:36px;padding:6px 16px;background:color-mix(in srgb,currentColor 9%,transparent)}
 html:not(.dark) #case .cut .peek small{color:#165fa7;background:#fff;box-shadow:0 2px 9px #1518220b,inset 0 0 0 1px #13263a0c}

@@ -113,7 +113,7 @@ const details=()=>detailCache[lang]??=[
  T(['官网原稿是事实依据，改写时保留原文的授权范围。','公众号、微博、小红书、抖音、X、TikTok 和 Instagram 分别生成长文、短帖或分镜等草稿。','合并嵌套字段后检查疗效表述、免责声明、隐私和新增主张。规则只能筛出部分风险。','脚本写入本地草稿。人工核对事实与授权后决定是否发送，未将七个平台描述为自动接入。'],['Preserve facts and permissions from the web article.','Draft for WeChat, Weibo, Xiaohongshu, Douyin, X, TikTok and Instagram.','Flatten fields and flag claims, missing disclaimers and privacy risks. Rules have limited coverage.','The script writes drafts locally. A human checks facts and permissions before publishing.']),
  T(['合并字段','检查四项','规则回退'],['Flatten','Four checks','Fallback']),
  T(['把文本、列表和字典转为一份待检查的内容，包含正文以外的字段。','四项检查共同决定通过标识。英文新主张的关键词检查仍有遗漏风险。','可选模型未返回内容时改用模板。draft_ready 仅表示草稿已生成，审核要另读 compliance。'],['Collect strings, lists and dictionaries, including fields beyond the body.','Four checks set the pass flag. English keyword tests can miss new claims.','Fall back to templates when the model returns no draft. Check compliance separately from draft_ready.']),
- '055',T('ABF 最佳落地奖 · 团队','ABF Best Implementation · Team')],
+ '055',T('最佳落地奖 · 客户采纳提案','Best Implementation · Client Adoption')],
  [
  T('一张清单，如何因人而变？','How a checklist adapts.'),
  T('哪些条目应该消失？','Which items should disappear?'),
@@ -140,7 +140,7 @@ function chapter(p,i){
  const d=p[lang],z=details()[i],idea=insights()[i]||[
  i===4?T('从住户的答案出发。','Start with the resident.'):T('先给选择权，再执行。','Give people a choice.'),
  i===4?T('把条目写成可以检查的规则。问卷答案变化时，能解释每一条为什么保留，也能追踪哪些条件让它消失。','Keep each rule traceable so a resident can see why an answer changes the list.'):T('把查重、建议、用户确认与平台审批拆开。即使流程在中间停止，报告也要说明已经完成的操作。','Separate inspection, confirmation and approval. Even an interrupted workflow needs an accurate receipt.')]
- const proof=i===0?ext(gh,T('访问开源仓库','GitHub')):i===1?`<button class="link" data-replay>${T('实机演示','Device video')} ↑</button>`:i===4?ext('https://tianchi.aliyun.com/forum/post/1097244',T('天池作品页','Tianchi entry')):i===5?'':(i===2?[0,2]:[1]).map(k=>`<button class="link" data-doc="${k}">${nameOf(k)} ${arrow}</button>`).join('')
+ const proof=i===0?ext(gh,T('访问开源仓库','GitHub')):i===1?`<button class="link" data-replay>${T('实机演示','Device video')} ↑</button>`:i===4?ext('https://tianchi.aliyun.com/forum/post/1097244',T('天池作品页','Tianchi entry')):i===5?'':(i===2?[0,3]:[1,2]).map(k=>`<button class="link" data-doc="${k}">${nameOf(k)} ${arrow}</button>`).join('')
  const kicker=j=>`<span class="micro">0${j+1}　/　${labels()[j]}</span>`
  return `<article class="story" data-project="${i}" ${tone(i)}>
  <section class="stage opening"><div class="storyLead"><span>${p.num} / 06　 ·　${d.subtitle}</span><h2>${productName(i)}</h2><p>${d.desc}</p>
@@ -456,12 +456,13 @@ reduce.addEventListener('change',queueReelCheck)
 
 addEventListener('resize',()=>{if($('grid').children.length)goToSlide(slide,false)})
 function openProof(screen,n){
- stopReel();screenMode=screen;proofIndex=(n+3)%3
+ const count=screen?3:docs.length
+ stopReel();screenMode=screen;proofIndex=(n+count)%count
  const k=proofIndex
  const name=screen?T(['工作台','Manual Web','会议总结'],['Workspace','Manual Web','Summary'])[k]:nameOf(k)
- $('proofTitle').textContent=name+'  ·  '+(k+1)+' / 3'
+ $('proofTitle').textContent=name+'  ·  '+(k+1)+' / '+count
  $('doc').alt=name
- $('doc').src=screen?['home.png','manual-web.png','summary.png'][k]:docs[k][0]+'.webp'
+ $('doc').src=screen?['home.png','manual-web.png','summary.png'][k]:proofImage(k)
  $('scan').classList.remove('zoom');$('zoom').textContent='＋'
  viewer.setAttribute('aria-labelledby','proofTitle')
  cancelDismiss(viewer)
