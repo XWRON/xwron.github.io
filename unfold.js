@@ -37,16 +37,29 @@
 
 `
  const pearl=`<defs>
- <linearGradient id="face" x1=".04" y1=".1" x2=".94" y2=".83"><stop offset="0" stop-color="#fafcff"/><stop offset=".12" stop-color="#e2e8f1"/><stop offset=".19" stop-color="#f4f8fa"/><stop offset=".25" stop-color="#eef7f7"/><stop offset=".33" stop-color="#fbfcff"/><stop offset=".42" stop-color="#ffffff"/><stop offset=".53" stop-color="#f1f4fa"/><stop offset=".61" stop-color="#e7e8f3"/><stop offset=".67" stop-color="#edeaf6"/><stop offset=".735" stop-color="#e9f1fa"/><stop offset=".79" stop-color="#d8edea"/><stop offset=".86" stop-color="#eef3f6"/><stop offset=".97" stop-color="#fbfcff"/><stop offset="1" stop-color="#e5eaf3"/></linearGradient>
- <linearGradient id="glass" x1=".06" y1="0" x2=".94" y2=".96"><stop offset="0" stop-color="#f8fdff"/><stop offset=".09" stop-color="#bac5d6"/><stop offset=".16" stop-color="#e5ebf1"/><stop offset=".36" stop-color="#b1bccc"/><stop offset=".49" stop-color="#dae3ec"/><stop offset=".58" stop-color="#c2c9dd"/><stop offset=".68" stop-color="#b9b7d2"/><stop offset=".79" stop-color="#bed6dd"/><stop offset=".86" stop-color="#a4afbe"/><stop offset="1" stop-color="#f0f2f7"/></linearGradient>
- <linearGradient id="edge" x1="0" y1=".08" x2=".78" y2=".97"><stop offset="0" stop-color="#ffffff"/><stop offset=".11" stop-color="#9eaec4"/><stop offset=".19" stop-color="#ccdde1"/><stop offset=".25" stop-color="#a8b2c3"/><stop offset=".36" stop-color="#77869e"/><stop offset=".47" stop-color="#b8bdd5"/><stop offset=".56" stop-color="#e2d5ec"/><stop offset=".62" stop-color="#aba1c4"/><stop offset=".74" stop-color="#9ac3d0"/><stop offset=".82" stop-color="#d9eee7"/><stop offset=".88" stop-color="#b1acc7"/><stop offset=".95" stop-color="#8794aa"/><stop offset="1" stop-color="#f6faff"/></linearGradient>
- <linearGradient id="side" x2=".24" y2="1"><stop offset="0" stop-color="#abb6c6"/><stop offset=".15" stop-color="#8692a9"/><stop offset=".38" stop-color="#939fb0"/><stop offset=".56" stop-color="#a9a7c3"/><stop offset=".72" stop-color="#8fa6b7"/><stop offset="1" stop-color="#6e7b94"/></linearGradient>
- <linearGradient id="shine" x1=".12" y1=".02" x2=".78" y2=".99"><stop offset="0" stop-color="#e9f2fe"/><stop offset=".08" stop-color="#e7eafa"/><stop offset=".138" stop-color="#e4def5"/><stop offset=".17" stop-color="#d9e5f7"/><stop offset=".23" stop-color="#e1f7f3"/><stop offset=".35" stop-color="#fbffff"/><stop offset=".51" stop-color="#ffffff"/><stop offset=".68" stop-color="#e9eef5"/><stop offset=".76" stop-color="#d7edea"/><stop offset=".80" stop-color="#e1e6f8"/><stop offset=".86" stop-color="#f0f3fa"/><stop offset=".93" stop-color="#ffffff"/><stop offset="1" stop-color="#e9edf3"/></linearGradient>
+ <linearGradient id="face" x1=".04" y1=".1" x2=".94" y2=".83"><stop offset="0" stop-color="#98a8bf"/><stop offset=".12" stop-color="#cfd4e3"/><stop offset=".19" stop-color="#ffebe1"/><stop offset=".25" stop-color="#fffaf3"/><stop offset=".33" stop-color="#d1e9eb"/><stop offset=".42" stop-color="#b9cbe3"/><stop offset=".53" stop-color="#b5b6d9"/><stop offset=".61" stop-color="#e2d7eb"/><stop offset=".67" stop-color="#f9e4db"/><stop offset=".735" stop-color="#fffff9"/><stop offset=".79" stop-color="#c2e1df"/><stop offset=".86" stop-color="#9eb5ca"/><stop offset=".97" stop-color="#ced6e6"/><stop offset="1" stop-color="#a5aec9"/></linearGradient>
+ <linearGradient id="glass" x1=".06" y1="0" x2=".94" y2=".96"><stop offset="0" stop-color="#e9e9f5"/><stop offset=".09" stop-color="#8398b3"/><stop offset=".16" stop-color="#dde7ef"/><stop offset=".36" stop-color="#99afc3"/><stop offset=".49" stop-color="#fbf4ec"/><stop offset=".58" stop-color="#ddcbdf"/><stop offset=".68" stop-color="#988fb2"/><stop offset=".79" stop-color="#c9ebe4"/><stop offset=".86" stop-color="#7693ab"/><stop offset="1" stop-color="#d1d0df"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1=".08" x2=".78" y2=".97"><stop offset="0" stop-color="#ffffff"/><stop offset=".11" stop-color="#8297b8"/><stop offset=".19" stop-color="#dae9f0"/><stop offset=".25" stop-color="#7788a3"/><stop offset=".36" stop-color="#687490"/><stop offset=".47" stop-color="#a4a6d0"/><stop offset=".56" stop-color="#ffe7f0"/><stop offset=".62" stop-color="#9185b6"/><stop offset=".74" stop-color="#779fbb"/><stop offset=".82" stop-color="#b2e4d8"/><stop offset=".88" stop-color="#847eaa"/><stop offset=".95" stop-color="#647797"/><stop offset="1" stop-color="#eff4ff"/></linearGradient>
+ <linearGradient id="side" x2=".24" y2="1"><stop offset="0" stop-color="#939fb5"/><stop offset=".15" stop-color="#617695"/><stop offset=".38" stop-color="#77859b"/><stop offset=".56" stop-color="#8381a4"/><stop offset=".72" stop-color="#62889b"/><stop offset="1" stop-color="#424f6b"/></linearGradient>
+ <linearGradient id="shine" x1=".12" y1=".02" x2=".78" y2=".99"><stop offset="0" stop-color="#e0edfd"/><stop offset=".08" stop-color="#ced4ed"/><stop offset=".138" stop-color="#f2d5ea"/><stop offset=".17" stop-color="#f9e5dd"/><stop offset=".23" stop-color="#b9e2e0"/><stop offset=".35" stop-color="#effafa"/><stop offset=".51" stop-color="#fffdf7"/><stop offset=".68" stop-color="#d3e1f2"/><stop offset=".76" stop-color="#ade0d8"/><stop offset=".80" stop-color="#b4bee4"/><stop offset=".86" stop-color="#e9d2e7"/><stop offset=".93" stop-color="#fffff4"/><stop offset="1" stop-color="#a4bccb"/></linearGradient>
  <path id="x" d="M-238 -196Q-244 -204 -233 -204H-89Q-80 -204 -74 -196L233 194Q241 204 230 204H83Q75 204 69 196ZM119 -204H252Q262 -204 255 -195L102 -8L34 -95L104 -197Q110 -204 119 -204ZM-105 6L-37 93L-110 197Q-116 204 -125 204H-254Q-264 204 -257 195Z" fill-rule="nonzero"/>
  <g id="plate" stroke-linejoin="round">
   <use href="#x" fill="url(#side)" stroke="url(#side)" stroke-width="6"/>
   <use href="#x" x="7" y="3" fill="url(#glass)" stroke="url(#edge)" stroke-width="2.8"/>
   <use href="#x" x="9" y="4" fill="url(#face)" fill-opacity=".93" stroke="#b7c7df" stroke-opacity=".29" stroke-width="1.4"/>
+ </g>
+ <clipPath id="faceMask"><use href="#x"/></clipPath>
+ <linearGradient id="lustre" gradientUnits="userSpaceOnUse" x1="-175" y1="-215" x2="128" y2="219">
+  <stop stop-color="#fff" stop-opacity=".18"/><stop offset=".19" stop-color="#fff6de" stop-opacity=".88"/><stop offset=".32" stop-color="#a2cdd8" stop-opacity=".32"/><stop offset=".42" stop-color="#ced9fb" stop-opacity=".62"/><stop offset=".52" stop-color="#fff" stop-opacity=".97"/><stop offset=".61" stop-color="#fff3dc" stop-opacity=".58"/><stop offset=".72" stop-color="#e4bfe0" stop-opacity=".35"/><stop offset=".9" stop-color="#99b4d8" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/>
+ </linearGradient>
+ <radialGradient id="bloom" cx=".36" cy=".36" r=".68">
+  <stop stop-color="#ffffff" stop-opacity=".92"/><stop offset=".5" stop-color="#faffff" stop-opacity=".35"/><stop offset="1" stop-color="#c3e2ec" stop-opacity="0"/>
+ </radialGradient>
+ <g id="nacre" clip-path="url(#faceMask)">
+  <path d="M-300 -70 Q-128 -66 0 -160 T300 -240V220 Q98 186 -42 50T-300 -60Z" fill="url(#lustre)" opacity=".66"/>
+  <path d="M-266 20 Q-147 55 -45 -42T305 -130 Q85 -86 -32 60T-266 160Z" fill="url(#bloom)" opacity=".7"/>
+  <path d="M-250 206 C-192 15 40 154 266 -108V225H-250Z" fill="url(#lustre)" opacity=".5"/>
+  <path d="M-222 188 Q-109 126 -36 30 T245 -117" stroke="white" stroke-opacity=".34" fill="none" stroke-width="1.4"/>
  </g>
 </defs>`
  const sources=[]
@@ -55,7 +68,8 @@
    p.className='plate';image.alt=''
    const glass='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-305 -280 610 560">'+defs+'<g transform="matrix(.9 -.19 .085 1 0 0)"><use href="#plate"/>'+(i===5?face:'')+'</g></svg>'
    const src=art=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art)
-   sources.push([src(glass.replace(defs,pearl)),src(glass)])
+   const ivory=glass.replace(defs,pearl).replace('</g>\n\n','<use href="#nacre"/><use href="#x" fill="none" stroke="url(#edge)" stroke-width="2.4"/></g>\n\n')
+   sources.push([src(ivory),src(glass)])
    image.src=sources[i][Number(root.classList.contains('dark'))]
    p.append(image);cluster.append(p)
    return p

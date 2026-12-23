@@ -3,14 +3,14 @@
 .appearance svg{width:20px;height:20px;stroke-width:1.65;stroke:currentColor;fill:none}
 .appearance:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:50%}
 :root:not(.dark){color-scheme:light;--bg:#fff;--ink:#191c23;--muted:#5e6470;--soft:#f4f5f8;--line:#1d27421b;--glass:#ffffffee;--link:#285793;--a:#262c36}
-html:not(.dark) #home{background:radial-gradient(ellipse 42% 60% at 73% 47%,#e1e7f0 0%,#eff2f8 58%,transparent 100%),linear-gradient(168deg,#fff 25%,#f8f9fc 74%,#fff)}
+html:not(.dark) #home{background:radial-gradient(ellipse 42% 60% at 73% 47%,#f4f4f8 0%,#f9f9fb 58%,transparent 100%),linear-gradient(168deg,#fff 25%,#fafafa 74%,#fff)}
 html:not(.dark) #home h1,html:not(.dark) #case :is(.storyLead h2,.figure){background-image:linear-gradient(109deg,#11151b 10%,#292e38 48%,#505d74 78%,#594f69)}
 html:not(.dark) #home .intro p,html:not(.dark) .xCaption span{color:#505767}
 html:not(.dark) #home .down{background:#ffffff80;border:1px solid var(--line);color:var(--ink)}
-html:not(.dark) #home .object:before{background:radial-gradient(ellipse closest-side,#61708a38,transparent)}
+html:not(.dark) #home .object:before{background:radial-gradient(ellipse closest-side,#4e5d8245,transparent)}
 html:not(.dark) #home .object>img,html:not(.dark) #home .plates{filter:drop-shadow(0 20px 20px #52658526)}
 html:not(.dark) #home.unfold .plates{filter:none}
-html:not(.dark) #home .object .plate img{filter:drop-shadow(0 3px 4px #47567929) brightness(calc(.7 + .3*var(--shine,1)))!important}
+html:not(.dark) #home .object .plate img{filter:drop-shadow(0 3px 4px #47567930) brightness(calc(.82 + .18*var(--shine,1)))!important}
 html:not(.dark) .brand .signature{filter:contrast(1.12) drop-shadow(0 1px 1px #44527066)}
 html:not(.dark) #head:is(.scrolled,.open){background:var(--glass)}
 html:not(.dark) #shelf a{background:linear-gradient(145deg,#f9fafc,#edf0f6);box-shadow:inset 0 0 0 1px #44547609}
@@ -22,7 +22,7 @@ html:not(.dark) #grid .card:not(.xr) .btn.plain{color:#25476f}
 html:not(.dark) #awards,html:not(.dark) #contact{--ink:#191c23;--muted:#5e6470;background:linear-gradient(white,#f1f4f9 65%,white);color:var(--ink)}
 html:not(.dark) #proofs .award{background:linear-gradient(145deg,#fcfdff,#e7ebf3);color:var(--ink);box-shadow:0 8px 32px #324d6d0c}
 html:not(.dark) #proofs .plus{color:var(--ink);background:#fff}
-html:not(.dark) #contact .echo i{background-image:url(pearl.svg)}
+html:not(.dark) #contact .echo i{background-image:url(pearl.svg?v=shell)}
 html:not(.dark) #confluence path{stroke:#43547729}
 html:not(.dark) #confluence .trace{stroke:#859bb3}
 html:not(.dark) #case .story{--accent:color-mix(in srgb,var(--tone) 44%,#172649);--wash:color-mix(in srgb,var(--tone) 10%,white)}
@@ -30,7 +30,7 @@ html:not(.dark) #case .opening{background:radial-gradient(ellipse 65% 45% at 50%
 html:not(.dark) #case .results{background:linear-gradient(white,var(--soft))}
 html:not(.dark) #case .storyLead a{color:var(--link)}
 html:not(.dark) #case :is(.flowpick,.toggles) [aria-pressed=true],html:not(.dark) #case :is(.stepForward,.signal button.lit){background:var(--accent);color:white}
-html:not(.dark) #case .cut{background:linear-gradient(160deg,#fbfcfe,#eef2f8 62%,#f6f8fa);color:var(--ink);--light:#30496c;--wire:1px solid #46536e38;--paper:linear-gradient(125deg,#fff,#e5ebf4)}
+html:not(.dark) #case .cut{background:linear-gradient(160deg,#fbfcfe,#f3f4f6 62%,#fafafa);color:var(--ink);--light:#30496c;--wire:1px solid #46536e38;--paper:linear-gradient(125deg,#fff,#e5ebf4)}
 html:not(.dark) #case .cut:before{opacity:.52}
 html:not(.dark) #case .cut .cutNote,html:not(.dark) #case .cut .cutNote b{color:var(--ink)}
 html:not(.dark) #case .cut .cutNote p,html:not(.dark) .cut .cutInner>p{color:#4d5666}
@@ -48,7 +48,7 @@ html:not(.dark) .rename span{color:var(--muted)}
 html:not(.dark) .cut.wind i{border-color:#65799866}
 html:not(.dark) .cut.latency input{accent-color:#566a91}
 html:not(.dark) .cut.shutter i{background:linear-gradient(90deg,#7995bf29,transparent)}
-html:not(.dark) #case .visual:is(.typhoon,.ugreen),html:not(.dark) #case .fileDesk>div{background:linear-gradient(135deg,#e6edf5,#f3f5fc 56%,#ebe8f3);color:var(--ink);border:1px solid #b7c1d533}
+html:not(.dark) #case .visual:is(.typhoon,.ugreen),html:not(.dark) #case .fileDesk>div{background:linear-gradient(135deg,#edf1f5,#f8f8fb 56%,#f4eff2);color:var(--ink);border:1px solid #b7c1d533}
 html:not(.dark) #case :is(.fileDesk p,.weatherIntro small,.quickApproval p,.timeStops button){color:#424e60}
 html:not(.dark) #case .fileDesk b,html:not(.dark) #case .fileDesk summary:hover{color:#1f645f}
 html:not(.dark) #case .fileDesk details{border-color:var(--line)}
@@ -56,7 +56,7 @@ html:not(.dark) #case .quickApproval button,html:not(.dark) #case .timeStops [ar
 html:not(.dark) .phaseTabs [aria-pressed=true]{background:#394e68;color:white}
 html:not(.dark) .timeStops{background:#20366411}
 html:not(.dark) #clockPreview input,html:not(.dark) #case .experiment input{accent-color:#546885}
-html:not(.dark) .passageSticky,html:not(.dark) .pScene{background:radial-gradient(ellipse at 55% 28%,white,#e8edf6 60%,#e2e1ed);color:var(--ink)}
+html:not(.dark) .passageSticky,html:not(.dark) .pScene{background:radial-gradient(ellipse at 55% 28%,white,#f0f2f6 60%,#ecebf1);color:var(--ink)}
 html:not(.dark) .pScene:after{background:linear-gradient(#fff5,transparent 50%,#ffffff60)}
 html:not(.dark) .pBigNum{color:#6a79901a}
 html:not(.dark) .pWord strong{color:var(--ink)}
@@ -65,7 +65,7 @@ html:not(.dark) .pLens{background:linear-gradient(135deg,#fff,#dee4f0 66%,#f6f7f
 html:not(.dark) .pIcons svg{stroke:#394564}
 html:not(.dark) :is(.pHalo,.pHalo:before,.pHalo:after,.pTrail i){border-color:#546a8538}
 @media(max-width:800px),(max-aspect-ratio:10/11){
- html:not(.dark) #home{background:radial-gradient(ellipse 65% 32% at 50% 64%,#dfe5ef,#f1f4f8 72%,white)}
+ html:not(.dark) #home{background:radial-gradient(ellipse 65% 32% at 50% 64%,#f2f3f7,#f9f9fb 72%,white)}
  html:not(.dark) #home .xCaption{background:#ffffffed;color:#191c23;border-color:var(--line)}
  html:not(.dark) #home .xCaption strong{color:var(--ink)}
 }
@@ -143,6 +143,22 @@ html:not(.dark) #case .stamp button{color:#3b4f7b}
 html:not(.dark) #case .cut .mirror small{color:#334765}
 html:not(.dark) #case .cut .receipt,html:not(.dark) #case .cut .post{box-shadow:0 16px 38px #2c38512e}
 html:not(.dark) #grid .card.xr{color:#fff}
-html:not(.dark) #grid .card:not(.xr){background:linear-gradient(130deg,#f4f6fa,#e7ebf3 78%,#e1e7ef)}
+html:not(.dark) #grid .card:not(.xr){background:linear-gradient(130deg,#f4f6fa,#f0f1f5 78%,#eceef2)}
 #case .appearance svg{display:block}
 @media(max-width:380px){#case .tourline #choose{font-size:13px}}
+/* One brief, non-interactive gesture over the actual control. */
+.gestureCue{position:fixed;z-index:120;pointer-events:none!important;user-select:none;width:0;height:0;color:#21324d;--hx:0px;--hy:0px;animation:hintLife 2.35s both}
+.gestureCue *{pointer-events:none!important}
+.gestureCue i{position:absolute;inset:-11px auto auto -11px;width:22px;height:22px;border-radius:50%;background:#a9d6ff70;border:1px solid #f7fbff;box-shadow:0 0 0 1px #6a8ab944;animation:hintWave 1.04s .16s 2 both}
+.gestureCue>div{position:absolute;left:-7px;top:-4px;display:flex;flex-direction:column;align-items:flex-start;animation:hintPress 1.04s .16s 2 both}
+.gestureCue svg{width:26px;height:26px;fill:#fff;stroke:#273955;stroke-width:1.45;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #22304955)}
+.gestureCue span{position:absolute;top:27px;left:9px;font:550 12px/1.25 system-ui;white-space:nowrap;border:1px solid #fff9;border-radius:25px;padding:5px 10px;background:#fbfdfff5;box-shadow:0 3px 12px #2b39552e}
+.gestureCue.flipHint span{left:auto;right:0}
+.gestureCue.aboveHint span{top:-28px}
+.gestureCue.dragCue{animation:hintLife 2.6s both,hintDrag 2.6s both}
+.gestureCue.dragCue:before{content:"";position:absolute;height:3px;top:-1px;width:36px;left:-18px;border-radius:6px;background:#7f9fcb88}
+@keyframes hintLife{0%,100%{opacity:0}12%,84%{opacity:1}}
+@keyframes hintDrag{0%,16%,95%,100%{transform:translateX(0)}54%,62%{transform:translateX(var(--travelX))}}
+@keyframes hintWave{0%,22%{scale:.45;opacity:0}32%{scale:.72;opacity:1}86%,100%{scale:2.25;opacity:0}}
+@keyframes hintPress{0%,100%{transform:translate(4px,6px)}30%{transform:translate(0,0) scale(.85)}52%{transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){.gestureCue{display:none}}

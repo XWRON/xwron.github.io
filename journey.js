@@ -205,6 +205,7 @@ function syncTour(){
   if(J.mounted.has(wi)){
     const metrics=J.measurements[wi]??=jtMeasure(wi);
     scrubCuts(metrics,scroll,view);
+    followCut(metrics,scroll,view);
     const p=J.worlds[wi].querySelector('.passage');
     if(J.currentScene!==p){
       J.currentScene?.classList.remove('near');
@@ -524,7 +525,7 @@ function installCrossings(){
    arm();crossing.dir=Math.sign(e.deltaY);queueSync()
  }},{passive:true})
  caseBox.addEventListener('pointerdown',stopCrossing,{passive:true})
- caseBox.addEventListener('touchstart',e=>{arm();crossing.touch=true;crossing.y=e.touches[0].clientY},{passive:true})
+ caseBox.addEventListener('touchstart',e=>{if(e.target.closest('input[type=range]')){stopCrossing();return}arm();crossing.touch=true;crossing.y=e.touches[0].clientY},{passive:true})
  caseBox.addEventListener('touchmove',e=>{
    if(e.touches.length!==1){stopCrossing();return}
    const y=e.touches[0].clientY
@@ -545,6 +546,138 @@ function installCrossings(){
  window.addEventListener('resize',()=>{if(!matchMedia('(pointer:coarse)').matches)stopCrossing()})
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCrossing()})
 }
+// Never dispatch synthetic clicks. Demonstrate the gesture above the live target.
+const tutor={timer:0,overlay:null,seen:new WeakSet()}
+const groupSelector='.cut,.flowpick,.signal,.tabs,.trial,.showcase,.experiment,.visual,.archive,.fileDesk>div,.proofrow,.editor .codepane,.xPick,#shelf,#reel,#proofs'
+const targetSelector='input[type=range],.peek,[data-node-jump],[data-source-jump],[data-test-jump],[data-screen],[data-film],[data-doc],[data-snippet],[data-flow],[data-trial],[data-feedback],[data-channel],[data-clock],[data-approve],[data-replay],.expandCode,summary'
+function clearHint(){
+ clearTimeout(tutor.timer)
+ tutor.overlay?.remove()
+ tutor.overlay=null
+}
+function guideTarget(group){
+ if(group.matches('.xPick'))return group
+ if(group.id==='shelf')return group.querySelector('a')
+ if(group.id==='reel')return group.querySelector('.card.current .cardcopy a')||group.querySelector('.card.current')
+ if(group.matches('.visual')&&group.querySelector('.quickApproval button'))return group.querySelector('.quickApproval button')
+ const items=[...group.querySelectorAll(targetSelector)].filter(el=>el.getClientRects().length&&!el.disabled)
+ return items.find(el=>el.matches('input'))||items.find(el=>el.getAttribute('aria-pressed')!=='true')||items[0]
+}
+function showGesture(group,target,rect){
+ const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<=700
+ const drag=target.matches('input,.xPick')||(mobile&&target.matches('.card'))
+ const mirror=group.matches('.compare')
+ const host=caseBox.open?caseBox:document.body
+ const cue=document.createElement('div')
+ cue.className='gestureCue'+(drag?' dragCue':'')
+ cue.setAttribute('aria-hidden','true')
+ const pointer=mobile?'M8 12V4a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v5q0 4-3 7H9l-6-8q0-3 3-2l2 2z':'M4 2l15 11-7 1 4 7-3 1-4-7-5 5Z'
+ const hint=drag?(mobile?T('左右滑动','Swipe'):T('左右拖动','Drag')):mobile?T('轻点试试','Tap'):T('点击试试','Click')
+ cue.innerHTML='<i></i><div><svg viewBox="0 0 24 24"><path d="'+pointer+'"/></svg><span>'+hint+'</span></div>'
+ let x=rect.left+rect.width*.72,y=rect.top+rect.height*.58
+ if(drag){
+   const input=target.matches('input')
+   const ratio=input?(target.valueAsNumber-Number(target.min))/(Number(target.max)-Number(target.min)):.55
+   x=rect.left+rect.width*ratio
+   y=rect.top+rect.height*(mirror?.43:target.matches('.card')?.69:.5)
+   const move=Math.min(88,rect.width*.32)
+   cue.style.setProperty('--travelX',(ratio>.48?-move:move)+'px')
+ }
+ if(target.matches('.peek'))y=rect.bottom-24
+ if(x>innerWidth-108)cue.classList.add('flipHint')
+ cue.style.left=x+'px';cue.style.top=y+'px'
+ if(y>innerHeight-80||(!drag&&y>(caseBox.open?J.inset:60)+55))cue.classList.add('aboveHint')
+ host.append(cue)
+ tutor.overlay=cue
+ tutor.seen.add(group)
+ const choices=group.querySelectorAll('button:not([hidden],[data-deeper],[data-reset]),summary')
+ if(choices.length<10)choices.forEach((item,i)=>{
+   if(item.closest(groupSelector)!==group||!item.getClientRects().length)return
+   item.animate([{outline:'1px solid transparent',outlineOffset:'0px'},{outline:'2px solid #88a2c5aa',outlineOffset:'3px'},{outline:'1px solid transparent',outlineOffset:'6px'}],{duration:820,delay:90*i})
+ })
+ cue.addEventListener('animationend',e=>{if(e.target===cue)cue.remove()})
+}
+function queueHint(delay=380){
+ clearHint()
+ if(reduce.matches||viewer.open||document.hidden||crossing.touch)return
+ tutor.timer=setTimeout(()=>{
+   if(J.warping||crossing.frame||glideFrame){queueHint(220);return}
+   if(viewer.open||reduce.matches||document.hidden||crossing.touch)return
+   const top=caseBox.open?J.inset:60,mid=(innerHeight+top)/2
+   const scope=caseBox.open?(J.worlds[activeIndex]||caseBox):document.querySelector('main')
+   let best=null,distance=Infinity
+   for(const group of scope.querySelectorAll(groupSelector)){
+     if(tutor.seen.has(group)||group.closest('[inert]')||group.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))continue
+     const r=group.getBoundingClientRect()
+     if(r.bottom<top+25||r.top>innerHeight-40)continue
+     const target=guideTarget(group)
+     if(!target)continue
+     const rect=target.getBoundingClientRect(),y=rect.y+rect.height/2
+     if(y<top+22||y>innerHeight-36||rect.width<1||rect.x>=innerWidth||rect.right<=0)continue
+     const score=Math.abs(y-mid)
+     if(score<distance){best=[group,target,rect];distance=score}
+   }
+   if(best)showGesture(...best)
+ },delay)
+}
+function installHints(){
+ const moved=()=>{if(crossing.frame)clearHint();else queueHint()}
+ caseBox.addEventListener('scroll',moved,{passive:true})
+ window.addEventListener('scroll',moved,{passive:true})
+ caseBox.addEventListener('touchend',()=>queueHint(430),{passive:true})
+ caseBox.addEventListener('close',()=>queueHint())
+ window.addEventListener('resize',()=>queueHint())
+ document.addEventListener('pointerdown',clearHint,true)
+ document.addEventListener('keydown',clearHint,true)
+ for(const name of ['input','click'])document.addEventListener(name,e=>{
+   const group=e.target.closest(groupSelector)
+   if(group)tutor.seen.add(group)
+   clearHint()
+   if(e.target.closest('[data-clock],[data-approve]')&&group){
+     tutor.seen.delete(group);queueHint(700)
+   }
+ },true)
+ queueHint(1700)
+}
+// A short transition finishes at the interaction, never at the next chapter.
+// The four non-interactive result interludes hold briefly before revealing results.
+function followCut(m,scroll,view){
+ const dir=crossing.dir
+ if(!dir||!crossing.armed||crossing.frame||crossing.touch||reduce.matches||J.warping)return
+ const room=view-m.inset
+ for(const cut of m.cuts){
+   const top=cut.top-scroll-m.inset,h=cut.height
+   const bias=dir*Math.max(0,h-room)/2
+   const offset=top+(h-room)/2-bias
+   const visible=Math.min(room,top+h)-Math.max(0,top)
+   if(visible<Math.min(room*.25,h*.38)||dir*offset<14)continue
+   const interactive=!!cut.el.querySelector('input,button:not([hidden])')
+   clearTimeout(crossing.timer)
+   crossing.timer=setTimeout(()=>{
+     if(!crossing.armed||crossing.touch||J.warping||reduce.matches||!caseBox.open||viewer.open||!cut.el.isConnected)return
+     const start=caseBox.scrollTop
+     const center=cut.el.getBoundingClientRect().top+start+(cut.el.offsetHeight-view-m.inset)/2-bias
+     if((center-start)*dir<10)return
+     const next=interactive?center:dir>0?cut.top+h-m.inset:cut.top-view
+     const duration=Math.min(680,360+Math.abs(center-start)*.85)
+     const begin=performance.now()
+     crossing.armed=false
+     clearHint()
+     function advance(now){
+       if(!caseBox.open||viewer.open||reduce.matches||!cut.el.isConnected){stopCrossing();return}
+       const t=(now-begin)/duration
+       const out=!interactive&&t>1+680/duration
+       const ratio=out?(now-begin-duration-680)/510:t
+       const u=Math.min(1,Math.max(0,ratio)),ease=u*u*(3-2*u)
+       caseBox.scrollTop=out?center+(next-center)*ease:start+(center-start)*ease
+       if(u<1||(!interactive&&!out))crossing.frame=requestAnimationFrame(advance)
+       else{stopCrossing();queueHint(240)}
+     }
+     crossing.frame=requestAnimationFrame(advance)
+   },120)
+   break
+ }
+}
 function installAppearance(){
  const buttons=[document.querySelector('.tools'),document.querySelector('.utility')].map(host=>{
    const b=document.createElement('button')
@@ -562,7 +695,7 @@ function installAppearance(){
    const name=dark?T('切换到浅色','Switch to light'):T('切换到深色','Switch to dark')
    const path=dark?'M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0':'M20.8 14.4A9 9 0 0 1 9.6 3.2 9 9 0 1 0 20.8 14.4Z'
    for(const b of buttons){b.title=b.ariaLabel=name;b.innerHTML=svg(path)}
-   const src=dark?'prism.svg?v=raven':'pearl.svg'
+   const src=dark?'prism.svg?v=raven':'pearl.svg?v=shell'
    document.querySelectorAll('.signature,#home .object>img').forEach(el=>el.setAttribute('src',src))
    document.querySelector('link[rel=icon]').setAttribute('href',src)
  }
@@ -571,6 +704,7 @@ function installAppearance(){
 }
 installAppearance()
 installCrossings()
+installHints()
 initJourney();
 render();
 route();
