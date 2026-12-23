@@ -168,7 +168,7 @@ function calculate(i,n){
  el.innerHTML=`<div class="labgraphic">${labGraphic(i,n)}<div class="cellrow">${cells.map(c=>`<span>${c}</span>`).join('')}</div></div><div><strong>${metric}</strong><p>${text}</p></div>`
 }
 function resetLab(i){
- const slider=$('body').querySelector('.story[data-project="'+i+'"] input[type=range]')
+ const slider=$('body').querySelector('.story[data-project="'+i+'"] .experiment input[type=range]')
  if(slider)slider.value=slider.defaultValue
  calculate(i,slider?Number(slider.value):0)
 }
@@ -193,7 +193,7 @@ $('body').addEventListener('click',e=>{
  if('reset'in d)resetLab(i)
 })
 $('body').addEventListener('input',e=>{
- if(e.target.type==='range')calculate(Number(e.target.closest('.story').dataset.project),Number(e.target.value))
+ if(e.target.matches('.experiment input[type=range]'))calculate(Number(e.target.closest('.story').dataset.project),Number(e.target.value))
 })
 // Native scroll snapping keeps touch and trackpad movement under the visitor's control.
 let pendingSlide=null,slide=0,autoTimer=0,reelFrame=0,proofIndex=0,screenMode=false

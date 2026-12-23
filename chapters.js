@@ -1,14 +1,43 @@
-// Keep the six chapter anchors intact. Each interval is part of the same scroll surface.
-function labCue(i){
- if(i===1)return `<div class="cutWaves" aria-hidden="true">${Array.from({length:27},(_,k)=>`<i style="--amp:${(18+Math.abs(Math.sin((k+i)*1.76))*70).toFixed(1)}%;--n:${k}"></i>`).join('')}</div>`
- const pair=[
-   ['01　02','04　05'],[],
-   [T('正文','Text')+'　12',T('配图','Image')+'　21'],
-   [T('草稿','Draft'),T('复核','Check')],
-   ['2 h','1 h'],
-   [T('待审批','Pending'),T('已拒绝','Declined')]
- ][i]
- return `<div class="cutPair" aria-hidden="true"><b>${pair[0]}</b><b>${pair[1]}</b></div>`
+// The small demonstrations are local to the chapter and never block scrolling.
+function invitation(i){
+ const captions=T(['交换观点','拖动分界线','查看内部版','改成短帖','切换到临近阶段','打开文件夹'],['Swap perspectives','Drag the divider','Show internal view','Make a short post','Approach the peak','Open folder'])
+ const back=T(['恢复座次','','查看公开版','还原长文','回到准备阶段','收起文件'],['Reset seats','','Show public view','Restore article','Back to preparation','Close folder'])
+ if(i===1)return `<label class="mirror"><span><i></i></span><input type="range" min="5" max="95" value="50" aria-label="${captions[i]}"><small>↔　${captions[i]}</small></label>`
+ const art=[
+  `<i class="debate"><b>A</b><b>B</b><b>C</b><b>D</b></i>`,'',
+  `<i class="receipt">${T('活动记录','Activity log')} · 12<br><b>${T('参与者 A','Person A')}</b><b>ID 0086</b></i>`,
+  `<i class="post"><b>ABF</b><em></em><em></em><em></em><em></em></i>`,
+  `<i class="radar"><b>${T('峰值前','Peak in')} <span>3</span> h</b></i>`,
+  `<i class="folder"><b>${T('合同','Contract')}.pdf</b><em></em></i>`
+ ]
+ return `<button class="peek" type="button" aria-pressed="false" data-on="${back[i]}" data-off="${captions[i]}">${art[i]}<small>${captions[i]} ↗</small></button>`
+}
+$('body').addEventListener('input',e=>{
+ if(e.target.matches('.mirror input'))e.target.parentElement.style.setProperty('--split',e.target.value+'%')
+})
+$('body').addEventListener('click',e=>{
+ const b=e.target.closest('.peek')
+ if(!b)return
+ const on=b.getAttribute('aria-pressed')!=='true'
+ b.setAttribute('aria-pressed',on)
+ b.querySelector('small').textContent=(on?b.dataset.on:b.dataset.off)+' ↗'
+ const time=b.querySelector('.radar span')
+ if(time)time.textContent=on?'1':'3'
+})
+function launch(i){
+ const options=T([
+ ['丢失 03','补齐 03'],['快速回传','延迟回传'],['人数有误','项目错配'],['删去声明','添加无来源主张'],['准备','临近','峰值'],['拒绝','批准']
+ ],[
+ ['Drop 03','Restore 03'],['Fast return','Slow return'],['Wrong count','Wrong ID'],['Omit disclaimer','Unsourced claim'],['Prepare','Near','Peak'],['Decline','Approve']
+ ])[i]
+ const legend=T(['重放事件流','选择模拟回传时间','找出反馈里的矛盾','哪种草稿会被退回？','把时间拨到…','移动采购合同？'],['Replay events','Simulate return time','Check the discrepancy','Which draft fails review?','Set the clock','Move the contract?'])[i]
+ const values=[[1,2],[80,600],[1,2],[1,2],[2,1,0],[2,1]][i]
+ const marks=[['01  02  ×  04','01  02  03  04'],['80 ms','600 ms'],['12 ≠ 21','A ≠ B'],['−','+'],['−2 h','−1 h','0 h'],['×','✓']][i]
+ return `<div class="fork"><strong>${legend}</strong><div>${options.map((v,n)=>`<button type="button" data-test-jump="${values[n]}" style="--n:${n}"><b>${marks[n]}</b>${v} ↗</button>`).join('')}</div></div>`
+}
+function finish(i,title,symbol){
+ const motifs=['09','P1　/　P2','WowLand','ABF','4 + 3','.skill']
+ return `<div class="finale"><div aria-hidden="true"><b>${motifs[i]}</b>${svg(symbol)}</div><strong>${title}</strong></div>`
 }
 function addCuts(story,i){
  const z=details()[i]
@@ -19,25 +48,24 @@ function addCuts(story,i){
    'How can every perspective be heard?','How does the outfit follow you in the mirror?','What can be shared with a donor?',
    'Can the format change without changing the facts?','Does every household need the same plan?','Who approves a move?'
  ])
- const actions=T(['模拟一次事件丢失','把回传时间调到 600 ms','改动一处人数','去掉免责声明','把时间拨到峰值前 1 小时','模拟拒绝移动'],
-                 ['Drop an event','Set the return delay to 600 ms','Change the headcount','Remove the disclaimer','Set one hour to peak','Decline the move'])
  const resultSymbols=['M5 12l4 4L19 6 M5 18h14','M3 9q0-3 4-3h10q4 0 4 3v6q0 3-3 3h-2l-4-4-4 4H6q-3 0-3-3z','M6 4h12v5q0 6-6 6T6 9zM6 6H3q0 6 4 6m11-6h3q0 6-4 6M12 15v5M8 20h8','M5 3h14v11H5zM9 14l-2 7 5-3 5 3-2-7M9 8l2 2 4-4','M3 12l6 6L21 5','M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10']
  const head=(n)=>`<div class="cutRoute"><span>${jtPad(n)}　${labels()[n-1]}</span><i></i><span>${jtPad(n+1)}　${labels()[n]}</span></div>`
- const layers=[0,1,2].map(n=>`<i style="--n:${n}">${n===2?svg(iconPaths[i]):''}</i>`).join('')
  const source=z[6].map((name,k)=>{
    const sample=extracts[i][k],line=sample.lines.find((line,n)=>n+sample.a>=sample.lo&&line.trim())||sample.lines.find(line=>line.trim())||''
    return `<button type="button" data-source-jump="${k}" style="--n:${k}"><span><em>0${k+1}</em>${name}<b>↗</b></span><code>${safeCode(line.trim().slice(0,90))}</code></button>`
  }).join('')
  const scenes=[
-  `<div class="cutQuestion"><div class="cutModel" aria-hidden="true">${layers}</div><strong>${questions[i]}</strong></div>`,
+  `<div class="cutQuestion">${invitation(i)}<strong>${questions[i]}</strong></div>`,
   `<div class="cutNetwork">${z[4].map((node,k)=>`<button type="button" style="--n:${k}" data-node-jump="${k}"><i>${jtPad(k+1)}</i><b>${node}</b></button>`).join('')}</div>`,
   `<div class="cutSources">${source}</div>`,
-  `<div class="cutLaunch">${labCue(i)}<button type="button" data-test-jump="${[1,600,1,1,1,2][i]}"><i>${svg('M9 5l10 7-10 7z')}</i><span>${actions[i]}</span></button></div>`,
-  `<div class="cutSeal"><div aria-hidden="true"><i></i><i></i><i></i>${svg(resultSymbols[i])}</div><strong>${z[9]}</strong></div>`
+  launch(i),finish(i,z[9],resultSymbols[i])
  ]
  const stages=story.querySelectorAll(':scope > .stage')
  scenes.forEach((art,k)=>{
-   stages[k].insertAdjacentHTML('afterend',`<div class="cut cut${k+1}"><div class="cutInner">${head(k+1)}${art}</div></div>`)
+   const angle=[[1,0,-1,0,1],[-1,1,0,-1,0],[0,-1,1,0,-1],[1,0,1,-1,1],[0,1,-1,1,0],[-1,-1,0,1,-1]][i][k]
+   stages[k].style.setProperty('--exit',angle)
+   stages[k+1].style.setProperty('--entry',angle)
+   stages[k].insertAdjacentHTML('afterend',`<div class="cut cut${k+1} ${projects[i].id}Cut"><div class="cutInner">${head(k+1)}${art}</div></div>`)
  })
 }
 function scrubCuts(metrics,scroll,view){
