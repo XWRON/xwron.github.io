@@ -482,23 +482,21 @@ function stopCrossing(){
  caseBox.classList.remove('crossing')
 }
 function followPassage(i,p,top,height,view,dir){
- if(!crossing.armed||crossing.frame||J.warping||crossing.touch||reduce.matches||!dir)return
- const exit=top+height-view
- if(dir>0?(top>view*.55||exit < -view*.18):(exit < -view*.52||top>view*.15))return
+ if(!crossing.armed||crossing.frame||J.warping||crossing.touch||reduce.matches||dir!==1)return
+ if(top>view*.55||top+height<view*.82)return
  clearTimeout(crossing.timer)
  crossing.timer=setTimeout(()=>{
    if(!crossing.armed||!caseBox.open||reduce.matches||J.warping||crossing.touch||viewer.open||!p.isConnected)return
    jtMount(i+1)
    const m=jtMeasure(i),start=caseBox.scrollTop,h=caseBox.clientHeight
    const first=m.passage,last=m.passage+m.passageHeight-h
-   const target=dir===1?jtMeasure(i+1).stages[0]:Math.max(m.stages[5],m.passage-h)
-   if((target-start)*dir<2)return
-   const from=dir===1?first:last,to=dir===1?last:first
+   const target=jtMeasure(i+1).stages[0]
+   if(target-start<2)return
    const points=[[0,start]]
    let ms=0
-   for(const [position,duration] of [[from,420],[to,1260],[target,560]]){
-     if((position-points.at(-1)[1])*dir<=0)continue
-     ms+=duration
+   for(const [position,duration] of [[first,340],[last,1070],[target,480]]){
+     if(position<=points.at(-1)[1])continue
+     ms+=duration*Math.min(1,Math.max(.45,Math.abs(position-points.at(-1)[1])/(h*.48)))
      points.push([ms,position])
    }
    crossing.armed=false
@@ -514,10 +512,10 @@ function followPassage(i,p,top,height,view,dir){
      const eased=u*u*(3-2*u)
      caseBox.scrollTop=y+(z-y)*eased
      if(elapsed<ms)crossing.frame=requestAnimationFrame(tick)
-     else{stopCrossing();queueSync()}
+     else{stopCrossing();queueSync();queueHint()}
    }
    crossing.frame=requestAnimationFrame(tick)
- },85)
+ },145)
 }
 function installCrossings(){
  const arm=()=>{stopCrossing();crossing.dir=0;crossing.armed=true;crossing.last=caseBox.scrollTop}
@@ -546,135 +544,108 @@ function installCrossings(){
  window.addEventListener('resize',()=>{if(!matchMedia('(pointer:coarse)').matches)stopCrossing()})
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCrossing()})
 }
-// Never dispatch synthetic clicks. Demonstrate the gesture above the live target.
-const tutor={timer:0,overlay:null,seen:new WeakSet()}
-const groupSelector='.cut,.flowpick,.signal,.tabs,.trial,.showcase,.experiment,.visual,.archive,.fileDesk>div,.proofrow,.editor .codepane,.xPick,#shelf,#reel,#proofs'
+// Keep the affordance on the control. Never simulate an input or change its value.
+const tutor={timer:0,seen:new WeakSet(),animations:[]}
+const groupSelector='.cut,.flowpick,.signal,.tabs,.trial,.showcase,.experiment,.visual,.archive,.fileDesk>div,.proofrow,.editor .codepane'
 const targetSelector='input[type=range],.peek,[data-node-jump],[data-source-jump],[data-test-jump],[data-screen],[data-film],[data-doc],[data-snippet],[data-flow],[data-trial],[data-feedback],[data-channel],[data-clock],[data-approve],[data-replay],.expandCode,summary'
 function clearHint(){
  clearTimeout(tutor.timer)
- tutor.overlay?.remove()
- tutor.overlay=null
+ for(const motion of tutor.animations)motion.cancel()
+ tutor.animations=[]
 }
-function guideTarget(group){
- if(group.matches('.xPick'))return group
- if(group.id==='shelf')return group.querySelector('a')
- if(group.id==='reel')return group.querySelector('.card.current .cardcopy a')||group.querySelector('.card.current')
- if(group.matches('.visual')&&group.querySelector('.quickApproval button'))return group.querySelector('.quickApproval button')
- const items=[...group.querySelectorAll(targetSelector)].filter(el=>el.getClientRects().length&&!el.disabled)
- return items.find(el=>el.matches('input'))||items.find(el=>el.getAttribute('aria-pressed')!=='true')||items[0]
-}
-function showGesture(group,target,rect){
- const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<=700
- const drag=target.matches('input,.xPick')||(mobile&&target.matches('.card'))
- const mirror=group.matches('.compare')
- const host=caseBox.open?caseBox:document.body
- const cue=document.createElement('div')
- cue.className='gestureCue'+(drag?' dragCue':'')
- cue.setAttribute('aria-hidden','true')
- const pointer=mobile?'M8 12V4a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v5q0 4-3 7H9l-6-8q0-3 3-2l2 2z':'M4 2l15 11-7 1 4 7-3 1-4-7-5 5Z'
- const hint=drag?(mobile?T('左右滑动','Swipe'):T('左右拖动','Drag')):mobile?T('轻点试试','Tap'):T('点击试试','Click')
- cue.innerHTML='<i></i><div><svg viewBox="0 0 24 24"><path d="'+pointer+'"/></svg><span>'+hint+'</span></div>'
- let x=rect.left+rect.width*.72,y=rect.top+rect.height*.58
- if(drag){
-   const input=target.matches('input')
-   const ratio=input?(target.valueAsNumber-Number(target.min))/(Number(target.max)-Number(target.min)):.55
-   x=rect.left+rect.width*ratio
-   y=rect.top+rect.height*(mirror?.43:target.matches('.card')?.69:.5)
-   const move=Math.min(88,rect.width*.32)
-   cue.style.setProperty('--travelX',(ratio>.48?-move:move)+'px')
- }
- if(target.matches('.peek'))y=rect.bottom-24
- if(x>innerWidth-108)cue.classList.add('flipHint')
- cue.style.left=x+'px';cue.style.top=y+'px'
- if(y>innerHeight-80||(!drag&&y>(caseBox.open?J.inset:60)+55))cue.classList.add('aboveHint')
- host.append(cue)
- tutor.overlay=cue
+function revealControl(group,target){
  tutor.seen.add(group)
- const choices=group.querySelectorAll('button:not([hidden],[data-deeper],[data-reset]),summary')
- if(choices.length<10)choices.forEach((item,i)=>{
-   if(item.closest(groupSelector)!==group||!item.getClientRects().length)return
-   item.animate([{outline:'1px solid transparent',outlineOffset:'0px'},{outline:'2px solid #88a2c5aa',outlineOffset:'3px'},{outline:'1px solid transparent',outlineOffset:'6px'}],{duration:820,delay:90*i})
- })
- cue.addEventListener('animationend',e=>{if(e.target===cue)cue.remove()})
+ const mirror=target.closest('.mirror')
+ const play=(el,frames,duration)=>tutor.animations.push(el.animate(frames,{duration,easing:'cubic-bezier(.32,0,.25,1)'}))
+ if(mirror){
+   const split=getComputedStyle(mirror).getPropertyValue('--split').trim()
+   play(mirror,[split,'58%','46%',split].map(v=>({'--split':v})),1450)
+ }else if(target.matches('input')){
+   play(target,[{opacity:1},{opacity:.64},{opacity:1}],950)
+ }else{
+   const actions=target.closest('.sign,.quickApproval,.editLine')
+   const labels=actions?actions.querySelectorAll('button:not([hidden],[data-deeper],[data-reset])'):[target.querySelector('small')||target]
+   for(const label of labels)play(label,[{scale:'1'},{scale:'1.045',translate:'0 -2px',offset:.42},{scale:'1'}],990)
+   if(target.matches('.peek'))play(target.querySelector('i'),[{scale:'1'},{scale:'1.035'},{scale:'1'}],1150)
+ }
 }
-function queueHint(delay=380){
+function queueHint(delay=360){
  clearHint()
- if(reduce.matches||viewer.open||document.hidden||crossing.touch)return
+ if(!caseBox.open||reduce.matches||viewer.open||document.hidden||crossing.touch)return
  tutor.timer=setTimeout(()=>{
+   if(!caseBox.open||viewer.open||reduce.matches||document.hidden||crossing.touch)return
    if(J.warping||crossing.frame||glideFrame){queueHint(220);return}
-   if(viewer.open||reduce.matches||document.hidden||crossing.touch)return
-   const top=caseBox.open?J.inset:60,mid=(innerHeight+top)/2
-   const scope=caseBox.open?(J.worlds[activeIndex]||caseBox):document.querySelector('main')
+   const scope=J.worlds[activeIndex],mid=(innerHeight+J.inset)/2
+   if(!scope)return
    let best=null,distance=Infinity
    for(const group of scope.querySelectorAll(groupSelector)){
-     if(tutor.seen.has(group)||group.closest('[inert]')||group.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))continue
      const r=group.getBoundingClientRect()
-     if(r.bottom<top+25||r.top>innerHeight-40)continue
-     const target=guideTarget(group)
+     if(r.bottom<J.inset+40||r.top>innerHeight-60||group.closest('[inert]'))continue
+     const items=Array.from(group.querySelectorAll(targetSelector)).filter(el=>{
+       if(el.disabled||el.closest(groupSelector)!==group)return false
+       const b=el.getBoundingClientRect()
+       return b.width>0&&b.left>=0&&b.right<=innerWidth&&b.top>=J.inset&&b.bottom<=innerHeight-8
+     })
+     const target=items.find(el=>el.matches('input'))||items.find(el=>el.getAttribute('aria-pressed')!=='true')||items[0]
      if(!target)continue
-     const rect=target.getBoundingClientRect(),y=rect.y+rect.height/2
-     if(y<top+22||y>innerHeight-36||rect.width<1||rect.x>=innerWidth||rect.right<=0)continue
-     const score=Math.abs(y-mid)
-     if(score<distance){best=[group,target,rect];distance=score}
+     const b=target.getBoundingClientRect(),score=Math.abs(b.top+b.height/2-mid)
+     if(score<distance){best=[group,target];distance=score}
    }
-   if(best)showGesture(...best)
+   if(!best||distance>(innerHeight-J.inset)*.36)return
+   const [group,target]=best
+   if(tutor.seen.has(group)||group.contains(document.activeElement)||target.matches(':hover'))return
+   revealControl(group,target)
  },delay)
 }
 function installHints(){
- const moved=()=>{if(crossing.frame)clearHint();else queueHint()}
- caseBox.addEventListener('scroll',moved,{passive:true})
- window.addEventListener('scroll',moved,{passive:true})
+ caseBox.addEventListener('scroll',()=>crossing.frame?clearHint():queueHint(),{passive:true})
  caseBox.addEventListener('touchend',()=>queueHint(430),{passive:true})
- caseBox.addEventListener('close',()=>queueHint())
- window.addEventListener('resize',()=>queueHint())
- document.addEventListener('pointerdown',clearHint,true)
- document.addEventListener('keydown',clearHint,true)
- for(const name of ['input','click'])document.addEventListener(name,e=>{
-   const group=e.target.closest(groupSelector)
-   if(group)tutor.seen.add(group)
+ caseBox.addEventListener('close',clearHint)
+ window.addEventListener('resize',clearHint)
+ document.addEventListener('visibilitychange',clearHint)
+ reduce.addEventListener('change',clearHint)
+ for(const name of ['pointerdown','keydown','input','click'])caseBox.addEventListener(name,e=>{
    clearHint()
-   if(e.target.closest('[data-clock],[data-approve]')&&group){
-     tutor.seen.delete(group);queueHint(700)
-   }
+   const group=e.target.closest(groupSelector)
+   if(group&&(name==='input'||name==='click'))tutor.seen.add(group)
  },true)
- queueHint(1700)
 }
 // A short transition finishes at the interaction, never at the next chapter.
 // The four non-interactive result interludes hold briefly before revealing results.
 function followCut(m,scroll,view){
  const dir=crossing.dir
- if(!dir||!crossing.armed||crossing.frame||crossing.touch||reduce.matches||J.warping)return
+ if(dir!==1||!crossing.armed||crossing.frame||crossing.touch||reduce.matches||J.warping)return
  const room=view-m.inset
  for(const cut of m.cuts){
    const top=cut.top-scroll-m.inset,h=cut.height
-   const bias=dir*Math.max(0,h-room)/2
+   const bias=Math.max(0,h-room)/2
    const offset=top+(h-room)/2-bias
    const visible=Math.min(room,top+h)-Math.max(0,top)
-   if(visible<Math.min(room*.25,h*.38)||dir*offset<14)continue
+   if(visible<Math.min(room*.29,h*.44)||offset<18)continue
    const interactive=!!cut.el.querySelector('input,button:not([hidden])')
    clearTimeout(crossing.timer)
    crossing.timer=setTimeout(()=>{
      if(!crossing.armed||crossing.touch||J.warping||reduce.matches||!caseBox.open||viewer.open||!cut.el.isConnected)return
      const start=caseBox.scrollTop
      const center=cut.el.getBoundingClientRect().top+start+(cut.el.offsetHeight-view-m.inset)/2-bias
-     if((center-start)*dir<10)return
-     const next=interactive?center:dir>0?cut.top+h-m.inset:cut.top-view
-     const duration=Math.min(680,360+Math.abs(center-start)*.85)
+     if(center-start<10)return
+     const next=cut.top+h-m.inset
+     const duration=Math.min(630,255+Math.abs(center-start)*.96)
      const begin=performance.now()
      crossing.armed=false
      clearHint()
      function advance(now){
        if(!caseBox.open||viewer.open||reduce.matches||!cut.el.isConnected){stopCrossing();return}
        const t=(now-begin)/duration
-       const out=!interactive&&t>1+680/duration
-       const ratio=out?(now-begin-duration-680)/510:t
+       const out=!interactive&&t>1+960/duration
+       const ratio=out?(now-begin-duration-960)/565:t
        const u=Math.min(1,Math.max(0,ratio)),ease=u*u*(3-2*u)
        caseBox.scrollTop=out?center+(next-center)*ease:start+(center-start)*ease
        if(u<1||(!interactive&&!out))crossing.frame=requestAnimationFrame(advance)
        else{stopCrossing();queueHint(240)}
      }
      crossing.frame=requestAnimationFrame(advance)
-   },120)
+   },165)
    break
  }
 }

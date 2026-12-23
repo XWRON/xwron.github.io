@@ -2,7 +2,7 @@
 .tools .appearance{display:grid;place-items:center}
 .appearance svg{width:20px;height:20px;stroke-width:1.65;stroke:currentColor;fill:none}
 .appearance:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:50%}
-:root:not(.dark){color-scheme:light;--bg:#fff;--ink:#191c23;--muted:#5e6470;--soft:#f4f5f8;--line:#1d27421b;--glass:#ffffffee;--link:#285793;--a:#262c36}
+:root:not(.dark){color-scheme:light;--bg:#fff;--ink:#191c23;--muted:#5e6470;--soft:#f5f5f7;--line:#1d27421b;--glass:#ffffffee;--link:#285793;--a:#262c36}
 html:not(.dark) #home{background:radial-gradient(ellipse 42% 60% at 73% 47%,#f4f4f8 0%,#f9f9fb 58%,transparent 100%),linear-gradient(168deg,#fff 25%,#fafafa 74%,#fff)}
 html:not(.dark) #home h1,html:not(.dark) #case :is(.storyLead h2,.figure){background-image:linear-gradient(109deg,#11151b 10%,#292e38 48%,#505d74 78%,#594f69)}
 html:not(.dark) #home .intro p,html:not(.dark) .xCaption span{color:#505767}
@@ -13,14 +13,14 @@ html:not(.dark) #home.unfold .plates{filter:none}
 html:not(.dark) #home .object .plate img{filter:drop-shadow(0 3px 4px #47567930) brightness(calc(.82 + .18*var(--shine,1)))!important}
 html:not(.dark) .brand .signature{filter:contrast(1.12) drop-shadow(0 1px 1px #44527066)}
 html:not(.dark) #head:is(.scrolled,.open){background:var(--glass)}
-html:not(.dark) #shelf a{background:linear-gradient(145deg,#f9fafc,#edf0f6);box-shadow:inset 0 0 0 1px #44547609}
+html:not(.dark) #shelf a{background:linear-gradient(145deg,#fafafb,#f2f2f5);box-shadow:inset 0 0 0 1px #44547609}
 html:not(.dark) #shelf a:hover{background:linear-gradient(145deg,#edf2f9,#e0e6f0)}
 html:not(.dark) :is(.objIcon i,.objIcon i:last-child,.appIcon,#choose .appIcon){background:linear-gradient(130deg,#fff 14%,#eef2fa 44%,#e4e5f2 67%,#e7f2f3) padding-box,linear-gradient(133deg,#fff,#a3afc4) border-box;box-shadow:0 6px 15px -7px #36446760,inset 0 1px 3px white}
 html:not(.dark) :is(#shelf .objIcon,.plate .objIcon,.appIcon) svg{stroke:#344052}
 html:not(.dark) #grid .card:not(.xr){background:radial-gradient(ellipse at 70% 88%,color-mix(in srgb,var(--tone) 27%,white),#f3f5fa 60%,#f9fafe);color:var(--ink);box-shadow:inset 0 0 0 1px #0a182006}
 html:not(.dark) #grid .card:not(.xr) .btn.plain{color:#25476f}
-html:not(.dark) #awards,html:not(.dark) #contact{--ink:#191c23;--muted:#5e6470;background:linear-gradient(white,#f1f4f9 65%,white);color:var(--ink)}
-html:not(.dark) #proofs .award{background:linear-gradient(145deg,#fcfdff,#e7ebf3);color:var(--ink);box-shadow:0 8px 32px #324d6d0c}
+html:not(.dark) #awards,html:not(.dark) #contact{--ink:#191c23;--muted:#5e6470;background:linear-gradient(white,#f5f5f7 65%,white);color:var(--ink)}
+html:not(.dark) #proofs .award{background:linear-gradient(145deg,#fff,#fafafc);color:var(--ink);box-shadow:0 8px 32px #324d6d0c}
 html:not(.dark) #proofs .plus{color:var(--ink);background:#fff}
 html:not(.dark) #contact .echo i{background-image:url(pearl.svg?v=shell)}
 html:not(.dark) #confluence path{stroke:#43547729}
@@ -30,8 +30,8 @@ html:not(.dark) #case .opening{background:radial-gradient(ellipse 65% 45% at 50%
 html:not(.dark) #case .results{background:linear-gradient(white,var(--soft))}
 html:not(.dark) #case .storyLead a{color:var(--link)}
 html:not(.dark) #case :is(.flowpick,.toggles) [aria-pressed=true],html:not(.dark) #case :is(.stepForward,.signal button.lit){background:var(--accent);color:white}
-html:not(.dark) #case .cut{background:linear-gradient(160deg,#fbfcfe,#f3f4f6 62%,#fafafa);color:var(--ink);--light:#30496c;--wire:1px solid #46536e38;--paper:linear-gradient(125deg,#fff,#e5ebf4)}
-html:not(.dark) #case .cut:before{opacity:.52}
+html:not(.dark) #case .cut{background:linear-gradient(160deg,#fafafb,#f5f5f7 62%,#fafafa);color:var(--ink);--light:#30496c;--wire:1px solid #46536e38;--paper:linear-gradient(125deg,#fff,#e5ebf4)}
+html:not(.dark) #case .cut:before{opacity:.35}
 html:not(.dark) #case .cut .cutNote,html:not(.dark) #case .cut .cutNote b{color:var(--ink)}
 html:not(.dark) #case .cut .cutNote p,html:not(.dark) .cut .cutInner>p{color:#4d5666}
 html:not(.dark) #case .cut .cutNote button{color:#245a90;text-decoration-color:#245a9066}
@@ -69,7 +69,17 @@ html:not(.dark) :is(.pHalo,.pHalo:before,.pHalo:after,.pTrail i){border-color:#5
  html:not(.dark) #home .xCaption{background:#ffffffed;color:#191c23;border-color:var(--line)}
  html:not(.dark) #home .xCaption strong{color:var(--ink)}
 }
-
+#case .cut.redact .cutInner>div{width:min(91%,550px);justify-self:start;margin-inline-start:max(0px,calc(50% - 297px))}
+#case .cut.redact .cutInner button{border-radius:11px;min-height:44px}
+html:not(.dark) #case .cut.redact .cutInner button:not([aria-pressed=true]){background:white;box-shadow:0 2px 10px #141d2d0c;color:#244773}
+html:not(.dark) #case .peek .radar{background:repeating-radial-gradient(circle,transparent 0 25px,#416e9b35 26px 27px),radial-gradient(circle,#d4e7f3,#eaf0f6)}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+ #case .stage.opening>:last-child,#case .stage.reasoning .storyText,#case .stage .storyWidth,#case .stage.results .storyText{
+  transform:perspective(1250px) translateZ(calc((var(--away,0) + var(--into,0))*-45px));
+  opacity:calc(1 - var(--away,0)*.33 - var(--into,0)*.3)}
+ #case .stage.reasoning .storyText>div:last-child,#case .stage .flowframe,#case .stage .editor{translate:none}
+ #case .stage .experiment{rotate:none}
+}
 /* Space follows the contents. Avoid allocating full screens for short captions. */
 #case .stage{padding-block:clamp(38px,4vw,65px)}
 #case .stage.opening{padding-top:clamp(35px,4.3vw,72px)}
@@ -116,7 +126,7 @@ html:not(.dark) :is(.pHalo,.pHalo:before,.pHalo:after,.pTrail i){border-color:#5
  @supports(animation-timeline:view()){
   #case .stage :is(h3,.trial,.proofrow,.fileDesk,.flowframe,.editor,.experiment),#case .reasoning .storyText p,#case .results .storyText p{
    animation:quietArrival linear both;animation-timeline:view();animation-range:entry 0% entry 32%}
-  @keyframes quietArrival{from{opacity:.15;translate:0 18px}to{opacity:1;translate:0 0}}
+  @keyframes quietArrival{from{opacity:.48;translate:0 12px}to{opacity:1;translate:0 0}}
  }
 }
 @media(prefers-reduced-motion:reduce){
@@ -143,22 +153,18 @@ html:not(.dark) #case .stamp button{color:#3b4f7b}
 html:not(.dark) #case .cut .mirror small{color:#334765}
 html:not(.dark) #case .cut .receipt,html:not(.dark) #case .cut .post{box-shadow:0 16px 38px #2c38512e}
 html:not(.dark) #grid .card.xr{color:#fff}
-html:not(.dark) #grid .card:not(.xr){background:linear-gradient(130deg,#f4f6fa,#f0f1f5 78%,#eceef2)}
+html:not(.dark) #grid .card:not(.xr){background:linear-gradient(130deg,#fafafa,#f5f5f7 78%,#f1f2f5)}
 #case .appearance svg{display:block}
 @media(max-width:380px){#case .tourline #choose{font-size:13px}}
-/* One brief, non-interactive gesture over the actual control. */
-.gestureCue{position:fixed;z-index:120;pointer-events:none!important;user-select:none;width:0;height:0;color:#21324d;--hx:0px;--hy:0px;animation:hintLife 2.35s both}
-.gestureCue *{pointer-events:none!important}
-.gestureCue i{position:absolute;inset:-11px auto auto -11px;width:22px;height:22px;border-radius:50%;background:#a9d6ff70;border:1px solid #f7fbff;box-shadow:0 0 0 1px #6a8ab944;animation:hintWave 1.04s .16s 2 both}
-.gestureCue>div{position:absolute;left:-7px;top:-4px;display:flex;flex-direction:column;align-items:flex-start;animation:hintPress 1.04s .16s 2 both}
-.gestureCue svg{width:26px;height:26px;fill:#fff;stroke:#273955;stroke-width:1.45;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #22304955)}
-.gestureCue span{position:absolute;top:27px;left:9px;font:550 12px/1.25 system-ui;white-space:nowrap;border:1px solid #fff9;border-radius:25px;padding:5px 10px;background:#fbfdfff5;box-shadow:0 3px 12px #2b39552e}
-.gestureCue.flipHint span{left:auto;right:0}
-.gestureCue.aboveHint span{top:-28px}
-.gestureCue.dragCue{animation:hintLife 2.6s both,hintDrag 2.6s both}
-.gestureCue.dragCue:before{content:"";position:absolute;height:3px;top:-1px;width:36px;left:-18px;border-radius:6px;background:#7f9fcb88}
-@keyframes hintLife{0%,100%{opacity:0}12%,84%{opacity:1}}
-@keyframes hintDrag{0%,16%,95%,100%{transform:translateX(0)}54%,62%{transform:translateX(var(--travelX))}}
-@keyframes hintWave{0%,22%{scale:.45;opacity:0}32%{scale:.72;opacity:1}86%,100%{scale:2.25;opacity:0}}
-@keyframes hintPress{0%,100%{transform:translate(4px,6px)}30%{transform:translate(0,0) scale(.85)}52%{transform:translate(0,0)}}
-@media(prefers-reduced-motion:reduce){.gestureCue{display:none}}
+
+@property --split{syntax:"<percentage>";inherits:true;initial-value:50%}
+#case .cut .peek small{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;min-height:36px;padding:6px 16px;background:color-mix(in srgb,currentColor 9%,transparent)}
+html:not(.dark) #case .cut .peek small{color:#165fa7;background:#fff;box-shadow:0 2px 9px #1518220b,inset 0 0 0 1px #13263a0c}
+html:not(.dark) #case .cut .mirror span:after{color:#174d83;box-shadow:0 1px 6px #14223835}
+html:not(.dark) #proofs .plus{background:#e9e9ec;color:#28282d}
+html:not(.dark) #case .cut .cutNote button{color:#075fae}
+html:not(.dark) #case :is(.sign,.contract,.audit) .cutInner>div{box-shadow:0 8px 22px #15213612,0 1px 4px #1521360a;border:1px solid #1720350c}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #case .cut .peek small,#proofs .plus{transition:scale .28s ease}
+ #case .cut .peek:hover small,#proofs .award:hover .plus{scale:1.055}
+}
