@@ -36,17 +36,37 @@
  </g>
 
 `
+ const pearl=`<defs>
+ <linearGradient id="face" x1=".04" y1=".1" x2=".94" y2=".83"><stop offset="0" stop-color="#fafcff"/><stop offset=".12" stop-color="#e2e8f1"/><stop offset=".19" stop-color="#f4f8fa"/><stop offset=".25" stop-color="#eef7f7"/><stop offset=".33" stop-color="#fbfcff"/><stop offset=".42" stop-color="#ffffff"/><stop offset=".53" stop-color="#f1f4fa"/><stop offset=".61" stop-color="#e7e8f3"/><stop offset=".67" stop-color="#edeaf6"/><stop offset=".735" stop-color="#e9f1fa"/><stop offset=".79" stop-color="#d8edea"/><stop offset=".86" stop-color="#eef3f6"/><stop offset=".97" stop-color="#fbfcff"/><stop offset="1" stop-color="#e5eaf3"/></linearGradient>
+ <linearGradient id="glass" x1=".06" y1="0" x2=".94" y2=".96"><stop offset="0" stop-color="#f8fdff"/><stop offset=".09" stop-color="#bac5d6"/><stop offset=".16" stop-color="#e5ebf1"/><stop offset=".36" stop-color="#b1bccc"/><stop offset=".49" stop-color="#dae3ec"/><stop offset=".58" stop-color="#c2c9dd"/><stop offset=".68" stop-color="#b9b7d2"/><stop offset=".79" stop-color="#bed6dd"/><stop offset=".86" stop-color="#a4afbe"/><stop offset="1" stop-color="#f0f2f7"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1=".08" x2=".78" y2=".97"><stop offset="0" stop-color="#ffffff"/><stop offset=".11" stop-color="#9eaec4"/><stop offset=".19" stop-color="#ccdde1"/><stop offset=".25" stop-color="#a8b2c3"/><stop offset=".36" stop-color="#77869e"/><stop offset=".47" stop-color="#b8bdd5"/><stop offset=".56" stop-color="#e2d5ec"/><stop offset=".62" stop-color="#aba1c4"/><stop offset=".74" stop-color="#9ac3d0"/><stop offset=".82" stop-color="#d9eee7"/><stop offset=".88" stop-color="#b1acc7"/><stop offset=".95" stop-color="#8794aa"/><stop offset="1" stop-color="#f6faff"/></linearGradient>
+ <linearGradient id="side" x2=".24" y2="1"><stop offset="0" stop-color="#abb6c6"/><stop offset=".15" stop-color="#8692a9"/><stop offset=".38" stop-color="#939fb0"/><stop offset=".56" stop-color="#a9a7c3"/><stop offset=".72" stop-color="#8fa6b7"/><stop offset="1" stop-color="#6e7b94"/></linearGradient>
+ <linearGradient id="shine" x1=".12" y1=".02" x2=".78" y2=".99"><stop offset="0" stop-color="#e9f2fe"/><stop offset=".08" stop-color="#e7eafa"/><stop offset=".138" stop-color="#e4def5"/><stop offset=".17" stop-color="#d9e5f7"/><stop offset=".23" stop-color="#e1f7f3"/><stop offset=".35" stop-color="#fbffff"/><stop offset=".51" stop-color="#ffffff"/><stop offset=".68" stop-color="#e9eef5"/><stop offset=".76" stop-color="#d7edea"/><stop offset=".80" stop-color="#e1e6f8"/><stop offset=".86" stop-color="#f0f3fa"/><stop offset=".93" stop-color="#ffffff"/><stop offset="1" stop-color="#e9edf3"/></linearGradient>
+ <path id="x" d="M-238 -196Q-244 -204 -233 -204H-89Q-80 -204 -74 -196L233 194Q241 204 230 204H83Q75 204 69 196ZM119 -204H252Q262 -204 255 -195L102 -8L34 -95L104 -197Q110 -204 119 -204ZM-105 6L-37 93L-110 197Q-116 204 -125 204H-254Q-264 204 -257 195Z" fill-rule="nonzero"/>
+ <g id="plate" stroke-linejoin="round">
+  <use href="#x" fill="url(#side)" stroke="url(#side)" stroke-width="6"/>
+  <use href="#x" x="7" y="3" fill="url(#glass)" stroke="url(#edge)" stroke-width="2.8"/>
+  <use href="#x" x="9" y="4" fill="url(#face)" fill-opacity=".93" stroke="#b7c7df" stroke-opacity=".29" stroke-width="1.4"/>
+ </g>
+</defs>`
+ const sources=[]
  const plates=Array.from({length:6},(_,i)=>{
    const p=document.createElement('div'),image=new Image()
    p.className='plate';image.alt=''
    const glass='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-305 -280 610 560">'+defs+'<g transform="matrix(.9 -.19 .085 1 0 0)"><use href="#plate"/>'+(i===5?face:'')+'</g></svg>'
-   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(glass)
+   const src=art=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art)
+   sources.push([src(glass.replace(defs,pearl)),src(glass)])
+   image.src=sources[i][Number(root.classList.contains('dark'))]
    p.append(image);cluster.append(p)
    return p
  })
  cluster.setAttribute('aria-hidden','true')
  heroPrism.append(cluster)
  installPreview(plates)
+ document.addEventListener('palettechange',()=>{
+   const mode=Number(root.classList.contains('dark'))
+   plates.forEach((p,i)=>p.firstElementChild.src=sources[i][mode])
+ })
  function track(el,frames){
    const options=native?{timeline,rangeStart:'0px',rangeEnd:end+'px',fill:'both'}:{duration:1000,fill:'both'}
    const animation=el.animate(frames,options)

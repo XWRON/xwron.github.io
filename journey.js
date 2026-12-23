@@ -212,6 +212,7 @@ function syncTour(){
       J.currentScene=p;
     }
     if(p){
+      followPassage(wi,p,metrics.passage-scroll,metrics.passageHeight,view,crossing.dir);
       const top=metrics.passage-scroll,denom=Math.max(1,metrics.passageHeight-view);
       const v=Math.min(1,Math.max(0,-top/denom));
       const value=v.toFixed(4);if(p.style.getPropertyValue('--p')!==value)p.style.setProperty('--p',value);
@@ -323,6 +324,7 @@ function jtWarp(i,step,entry=false){
 }
 
 function jump(i,j=0,instant=false){
+  stopCrossing();
   if(!projects[i])return;
   j=Math.max(0,Math.min(5,Number(j)||0));
   if(!J.worlds.length||tourLocale!==lang)prepareTour(i);
@@ -341,6 +343,7 @@ function cancelWarp(){
   J.warp?.classList.remove('isOn','isOut','entry');
 }
 function leaveTour(){
+  stopCrossing();
   menuState(false);
   sizeWatch.disconnect();
   if(focusObserver){focusObserver.disconnect();focusObserver=null}
@@ -467,6 +470,107 @@ function warmUp(){
   for(const name of events)addEventListener(name,onIntent,{passive:true});
 }
 
+// A native scroll enters a passage. After the gesture settles, finish its
+// camera path once. Navigation, a new gesture or a change of mind can interrupt.
+const crossing={frame:0,timer:0,dir:0,last:0,touch:false,armed:false}
+function stopCrossing(){
+ clearTimeout(crossing.timer)
+ cancelAnimationFrame(crossing.frame)
+ crossing.frame=0
+ crossing.armed=false
+ caseBox.classList.remove('crossing')
+}
+function followPassage(i,p,top,height,view,dir){
+ if(!crossing.armed||crossing.frame||J.warping||crossing.touch||reduce.matches||!dir)return
+ const exit=top+height-view
+ if(dir>0?(top>view*.55||exit < -view*.18):(exit < -view*.52||top>view*.15))return
+ clearTimeout(crossing.timer)
+ crossing.timer=setTimeout(()=>{
+   if(!crossing.armed||!caseBox.open||reduce.matches||J.warping||crossing.touch||viewer.open||!p.isConnected)return
+   jtMount(i+1)
+   const m=jtMeasure(i),start=caseBox.scrollTop,h=caseBox.clientHeight
+   const first=m.passage,last=m.passage+m.passageHeight-h
+   const target=dir===1?jtMeasure(i+1).stages[0]:Math.max(m.stages[5],m.passage-h)
+   if((target-start)*dir<2)return
+   const from=dir===1?first:last,to=dir===1?last:first
+   const points=[[0,start]]
+   let ms=0
+   for(const [position,duration] of [[from,420],[to,1260],[target,560]]){
+     if((position-points.at(-1)[1])*dir<=0)continue
+     ms+=duration
+     points.push([ms,position])
+   }
+   crossing.armed=false
+   caseBox.classList.add('crossing')
+   const begin=performance.now()
+   function tick(now){
+     if(!caseBox.open||reduce.matches||!p.isConnected||viewer.open){stopCrossing();return}
+     const elapsed=now-begin
+     let j=1
+     while(j<points.length-1&&elapsed>points[j][0])j++
+     const [a,y]=points[j-1],[b,z]=points[j]
+     const u=Math.min(1,(elapsed-a)/(b-a))
+     const eased=u*u*(3-2*u)
+     caseBox.scrollTop=y+(z-y)*eased
+     if(elapsed<ms)crossing.frame=requestAnimationFrame(tick)
+     else{stopCrossing();queueSync()}
+   }
+   crossing.frame=requestAnimationFrame(tick)
+ },85)
+}
+function installCrossings(){
+ const arm=()=>{stopCrossing();crossing.dir=0;crossing.armed=true;crossing.last=caseBox.scrollTop}
+ caseBox.addEventListener('wheel',e=>{if(!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){
+   arm();crossing.dir=Math.sign(e.deltaY);queueSync()
+ }},{passive:true})
+ caseBox.addEventListener('pointerdown',stopCrossing,{passive:true})
+ caseBox.addEventListener('touchstart',e=>{arm();crossing.touch=true;crossing.y=e.touches[0].clientY},{passive:true})
+ caseBox.addEventListener('touchmove',e=>{
+   if(e.touches.length!==1){stopCrossing();return}
+   const y=e.touches[0].clientY
+   if(Math.abs(crossing.y-y)>4){crossing.dir=Math.sign(crossing.y-y);crossing.y=y}
+ },{passive:true})
+ caseBox.addEventListener('touchend',e=>{crossing.touch=e.touches.length>0;if(!crossing.touch)queueSync()},{passive:true})
+ caseBox.addEventListener('touchcancel',()=>{crossing.touch=false;stopCrossing()},{passive:true})
+ caseBox.addEventListener('keydown',e=>{
+   if(['ArrowDown','ArrowUp','PageUp','PageDown',' '].includes(e.key)&&!e.target.matches('button,input,a'))arm()
+   else stopCrossing()
+ })
+ caseBox.addEventListener('scroll',()=>{
+   if(!crossing.armed)return
+   const y=caseBox.scrollTop
+   if(y!==crossing.last){crossing.dir=Math.sign(y-crossing.last);crossing.last=y;clearTimeout(crossing.timer)}
+ },{passive:true})
+ caseBox.addEventListener('close',stopCrossing)
+ window.addEventListener('resize',()=>{if(!matchMedia('(pointer:coarse)').matches)stopCrossing()})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCrossing()})
+}
+function installAppearance(){
+ const buttons=[document.querySelector('.tools'),document.querySelector('.utility')].map(host=>{
+   const b=document.createElement('button')
+   b.className='appearance';b.type='button';host.prepend(b)
+   b.onclick=()=>{
+     const dark=root.classList.toggle('dark')
+     try{localStorage.setItem('xwron.theme',dark?'dark':'light')}catch{}
+     refresh()
+     document.dispatchEvent(new Event('palettechange'))
+   }
+   return b
+ })
+ function refresh(){
+   const dark=root.classList.contains('dark')
+   const name=dark?T('切换到浅色','Switch to light'):T('切换到深色','Switch to dark')
+   const path=dark?'M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0':'M20.8 14.4A9 9 0 0 1 9.6 3.2 9 9 0 1 0 20.8 14.4Z'
+   for(const b of buttons){b.title=b.ariaLabel=name;b.innerHTML=svg(path)}
+   const src=dark?'prism.svg?v=raven':'pearl.svg'
+   document.querySelectorAll('.signature,#home .object>img').forEach(el=>el.setAttribute('src',src))
+   document.querySelector('link[rel=icon]').setAttribute('href',src)
+ }
+ refresh()
+ new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:['lang']})
+}
+installAppearance()
+installCrossings()
 initJourney();
 render();
 route();

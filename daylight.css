@@ -1,0 +1,148 @@
+/* The two palettes use the same geometry, including the interactive X. */
+.tools .appearance{display:grid;place-items:center}
+.appearance svg{width:20px;height:20px;stroke-width:1.65;stroke:currentColor;fill:none}
+.appearance:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:50%}
+:root:not(.dark){color-scheme:light;--bg:#fff;--ink:#191c23;--muted:#5e6470;--soft:#f4f5f8;--line:#1d27421b;--glass:#ffffffee;--link:#285793;--a:#262c36}
+html:not(.dark) #home{background:radial-gradient(ellipse 42% 60% at 73% 47%,#e1e7f0 0%,#eff2f8 58%,transparent 100%),linear-gradient(168deg,#fff 25%,#f8f9fc 74%,#fff)}
+html:not(.dark) #home h1,html:not(.dark) #case :is(.storyLead h2,.figure){background-image:linear-gradient(109deg,#11151b 10%,#292e38 48%,#505d74 78%,#594f69)}
+html:not(.dark) #home .intro p,html:not(.dark) .xCaption span{color:#505767}
+html:not(.dark) #home .down{background:#ffffff80;border:1px solid var(--line);color:var(--ink)}
+html:not(.dark) #home .object:before{background:radial-gradient(ellipse closest-side,#61708a38,transparent)}
+html:not(.dark) #home .object>img,html:not(.dark) #home .plates{filter:drop-shadow(0 20px 20px #52658526)}
+html:not(.dark) #home.unfold .plates{filter:none}
+html:not(.dark) #home .object .plate img{filter:drop-shadow(0 3px 4px #47567929) brightness(calc(.7 + .3*var(--shine,1)))!important}
+html:not(.dark) .brand .signature{filter:contrast(1.12) drop-shadow(0 1px 1px #44527066)}
+html:not(.dark) #head:is(.scrolled,.open){background:var(--glass)}
+html:not(.dark) #shelf a{background:linear-gradient(145deg,#f9fafc,#edf0f6);box-shadow:inset 0 0 0 1px #44547609}
+html:not(.dark) #shelf a:hover{background:linear-gradient(145deg,#edf2f9,#e0e6f0)}
+html:not(.dark) :is(.objIcon i,.objIcon i:last-child,.appIcon,#choose .appIcon){background:linear-gradient(130deg,#fff 14%,#eef2fa 44%,#e4e5f2 67%,#e7f2f3) padding-box,linear-gradient(133deg,#fff,#a3afc4) border-box;box-shadow:0 6px 15px -7px #36446760,inset 0 1px 3px white}
+html:not(.dark) :is(#shelf .objIcon,.plate .objIcon,.appIcon) svg{stroke:#344052}
+html:not(.dark) #grid .card:not(.xr){background:radial-gradient(ellipse at 70% 88%,color-mix(in srgb,var(--tone) 27%,white),#f3f5fa 60%,#f9fafe);color:var(--ink);box-shadow:inset 0 0 0 1px #0a182006}
+html:not(.dark) #grid .card:not(.xr) .btn.plain{color:#25476f}
+html:not(.dark) #awards,html:not(.dark) #contact{--ink:#191c23;--muted:#5e6470;background:linear-gradient(white,#f1f4f9 65%,white);color:var(--ink)}
+html:not(.dark) #proofs .award{background:linear-gradient(145deg,#fcfdff,#e7ebf3);color:var(--ink);box-shadow:0 8px 32px #324d6d0c}
+html:not(.dark) #proofs .plus{color:var(--ink);background:#fff}
+html:not(.dark) #contact .echo i{background-image:url(pearl.svg)}
+html:not(.dark) #confluence path{stroke:#43547729}
+html:not(.dark) #confluence .trace{stroke:#859bb3}
+html:not(.dark) #case .story{--accent:color-mix(in srgb,var(--tone) 44%,#172649);--wash:color-mix(in srgb,var(--tone) 10%,white)}
+html:not(.dark) #case .opening{background:radial-gradient(ellipse 65% 45% at 50% 86%,var(--wash),transparent),white}
+html:not(.dark) #case .results{background:linear-gradient(white,var(--soft))}
+html:not(.dark) #case .storyLead a{color:var(--link)}
+html:not(.dark) #case :is(.flowpick,.toggles) [aria-pressed=true],html:not(.dark) #case :is(.stepForward,.signal button.lit){background:var(--accent);color:white}
+html:not(.dark) #case .cut{background:linear-gradient(160deg,#fbfcfe,#eef2f8 62%,#f6f8fa);color:var(--ink);--light:#30496c;--wire:1px solid #46536e38;--paper:linear-gradient(125deg,#fff,#e5ebf4)}
+html:not(.dark) #case .cut:before{opacity:.52}
+html:not(.dark) #case .cut .cutNote,html:not(.dark) #case .cut .cutNote b{color:var(--ink)}
+html:not(.dark) #case .cut .cutNote p,html:not(.dark) .cut .cutInner>p{color:#4d5666}
+html:not(.dark) #case .cut .cutNote button{color:#245a90;text-decoration-color:#245a9066}
+html:not(.dark) .cut :is(.peek,.mirror,.cutSources code,.cutSources b,.cutSources em,.rename small){color:#30496c}
+html:not(.dark) #case .cut :is(.dialogue button,.cutSources button,.post,.shutter aside button,.wind aside button,.sign .cutInner>div){background:var(--paper);color:var(--ink)}
+html:not(.dark) .cut :is(.film button,.splitFilm .cutInner>div,.radar b){color:#fff}
+html:not(.dark) .cut .folder em{background:linear-gradient(130deg,#aac0d7,#7d92af)}
+html:not(.dark) #case .cut :is(.clockFace button:hover,.redact button:hover,.cutSources button:hover){background:#d4ddec;color:#172c47}
+html:not(.dark) #case .cut button[aria-pressed=true]:not(.peek){background-color:#d8e2f1;box-shadow:inset 0 -3px #647aa1;color:#162847}
+html:not(.dark) #case .film button[aria-pressed=true]{color:white}
+html:not(.dark) .cut .stamp button,html:not(.dark) .cut .broken strong button,html:not(.dark) .cut.mismatch .cutInner>button,html:not(.dark) .cut.editLine button:first-child,html:not(.dark) .cut.sign button:first-child{color:#953e38}
+html:not(.dark) .cut.editLine button+button,html:not(.dark) .cut.sign button+button,html:not(.dark) .checks i:before,html:not(.dark) .rename small{color:#1e665a}
+html:not(.dark) .rename span{color:var(--muted)}
+html:not(.dark) .cut.wind i{border-color:#65799866}
+html:not(.dark) .cut.latency input{accent-color:#566a91}
+html:not(.dark) .cut.shutter i{background:linear-gradient(90deg,#7995bf29,transparent)}
+html:not(.dark) #case .visual:is(.typhoon,.ugreen),html:not(.dark) #case .fileDesk>div{background:linear-gradient(135deg,#e6edf5,#f3f5fc 56%,#ebe8f3);color:var(--ink);border:1px solid #b7c1d533}
+html:not(.dark) #case :is(.fileDesk p,.weatherIntro small,.quickApproval p,.timeStops button){color:#424e60}
+html:not(.dark) #case .fileDesk b,html:not(.dark) #case .fileDesk summary:hover{color:#1f645f}
+html:not(.dark) #case .fileDesk details{border-color:var(--line)}
+html:not(.dark) #case .quickApproval button,html:not(.dark) #case .timeStops [aria-pressed=true]{background:#fff;color:#253f61}
+html:not(.dark) .phaseTabs [aria-pressed=true]{background:#394e68;color:white}
+html:not(.dark) .timeStops{background:#20366411}
+html:not(.dark) #clockPreview input,html:not(.dark) #case .experiment input{accent-color:#546885}
+html:not(.dark) .passageSticky,html:not(.dark) .pScene{background:radial-gradient(ellipse at 55% 28%,white,#e8edf6 60%,#e2e1ed);color:var(--ink)}
+html:not(.dark) .pScene:after{background:linear-gradient(#fff5,transparent 50%,#ffffff60)}
+html:not(.dark) .pBigNum{color:#6a79901a}
+html:not(.dark) .pWord strong{color:var(--ink)}
+html:not(.dark) :is(.pWord small,.pWord span,.pCue){color:#485468}
+html:not(.dark) .pLens{background:linear-gradient(135deg,#fff,#dee4f0 66%,#f6f7fb);box-shadow:inset 0 2px 4px #fff,0 38px 64px -23px #52638166}
+html:not(.dark) .pIcons svg{stroke:#394564}
+html:not(.dark) :is(.pHalo,.pHalo:before,.pHalo:after,.pTrail i){border-color:#546a8538}
+@media(max-width:800px),(max-aspect-ratio:10/11){
+ html:not(.dark) #home{background:radial-gradient(ellipse 65% 32% at 50% 64%,#dfe5ef,#f1f4f8 72%,white)}
+ html:not(.dark) #home .xCaption{background:#ffffffed;color:#191c23;border-color:var(--line)}
+ html:not(.dark) #home .xCaption strong{color:var(--ink)}
+}
+
+/* Space follows the contents. Avoid allocating full screens for short captions. */
+#case .stage{padding-block:clamp(38px,4vw,65px)}
+#case .stage.opening{padding-top:clamp(35px,4.3vw,72px)}
+#case .stage.results{min-height:0}
+#case .nextLine{margin-top:32px;padding-top:20px}
+#case .storyLead{margin-bottom:26px}
+#case .cut{height:auto;min-height:0;padding-block:clamp(36px,4.4vw,70px);display:grid;contain:layout paint}
+#case .cut .cutInner{height:auto;min-height:0;position:relative;top:auto;gap:18px}
+#case .cut .cutNote{min-height:104px}
+#case .cut.interval0 .cutNote{min-height:0}
+#case .cut.compare .cutNote{min-height:0}
+#case .cut.wind .cutInner{padding-top:35px}
+#case .cut.film .cutInner>div{width:100%;justify-content:center}
+#case .cut.film .cutInner>div button{height:clamp(125px,22svh,225px)}
+#case .cut.terminal .cutSources button{padding-block:10px}
+#case .cut .awardPhoto img{height:clamp(175px,24svh,265px)}
+#case .passage{height:142dvh;min-height:0}
+#case .passageSticky{height:100dvh}
+#case.crossing .pCue{display:none}
+#case .cut .cutInner>button:focus-visible{outline-offset:2px}
+@media(max-width:800px){
+ #case .stage{padding-block:32px}
+ #case .cut{padding-block:32px}
+ #case .cut .cutNote{min-height:136px}
+ #case .cut.voices{padding-top:52px}
+ #case .cut .cutInner{gap:16px}
+ #case .cut .cutQuestion{gap:19px}
+ #case .cut .cutSources{gap:7px}
+ #case .cut .cutSources button{padding-block:10px}
+ #case .tourline .projectSwitch{min-width:0;flex-shrink:1}
+ #case .utility{gap:4px}
+ #case .utility button{height:34px;width:34px}
+ #case #choiceName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #case #choose{min-width:0;max-width:100%}
+ .tools{gap:9px}
+}
+@media(max-width:374px){
+ .tools{gap:5px}
+ #case .utility{gap:0}
+ #case .tourline{gap:4px;padding-inline:5px}
+ #case #choiceIcon{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  #case .stage :is(h3,.trial,.proofrow,.fileDesk,.flowframe,.editor,.experiment),#case .reasoning .storyText p,#case .results .storyText p{
+   animation:quietArrival linear both;animation-timeline:view();animation-range:entry 0% entry 32%}
+  @keyframes quietArrival{from{opacity:.15;translate:0 18px}to{opacity:1;translate:0 0}}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #case .passage{height:auto;min-height:0}
+ #case .passageSticky{height:340px;position:relative}
+ #case .passage .pIcons,#case .passage .pLens{width:120px;top:27%}
+ #case .pWords{top:51%}
+ #case .pWord strong{font-size:36px}
+ #case .pCue{display:none}
+}
+
+html:not(.dark) #case .jWarp{color:var(--ink);background:radial-gradient(ellipse at center,#fff,#eef2f8 72%,#f8faff)}
+html:not(.dark) #case .jWarpCore :is(small,span){color:var(--muted)}
+html:not(.dark) #case .jWarpCore strong{text-shadow:none}
+html:not(.dark) #case .jWarpIcon{background:linear-gradient(145deg,#fff,#d9deeb);box-shadow:inset 0 1px 2px white,0 15px 40px #34446624}
+html:not(.dark) #case .jWarpIcon svg{stroke:#3b4966}
+html:not(.dark) #case .jWarp:before{filter:opacity(.24)}
+html:not(.dark) #case .cut .cutInner button:not(.peek,.film button,[data-deeper],[aria-pressed=true]):hover{color:#204c80;text-shadow:none}
+html:not(.dark) #case .cut.broken strong button{color:#964839}
+html:not(.dark) #case .cut .cutSources button{box-shadow:0 5px 22px #1125520c}
+html:not(.dark) #case .cut .cutSources button[aria-pressed=true]{box-shadow:inset 0 -2px #495e83}
+html:not(.dark) #case .cut .cutInner .peek:hover{color:#233d6c}
+html:not(.dark) #case .stamp button{color:#3b4f7b}
+html:not(.dark) #case .cut .mirror small{color:#334765}
+html:not(.dark) #case .cut .receipt,html:not(.dark) #case .cut .post{box-shadow:0 16px 38px #2c38512e}
+html:not(.dark) #grid .card.xr{color:#fff}
+html:not(.dark) #grid .card:not(.xr){background:linear-gradient(130deg,#f4f6fa,#e7ebf3 78%,#e1e7ef)}
+#case .appearance svg{display:block}
+@media(max-width:380px){#case .tourline #choose{font-size:13px}}
